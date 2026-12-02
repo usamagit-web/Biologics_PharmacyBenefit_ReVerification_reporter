@@ -1,0 +1,90 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="SendReporterOutlook" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:umam="clr-namespace:UiPath.MicrosoftOffice365.Activities.Mail;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umame="clr-namespace:UiPath.MicrosoftOffice365.Activities.Mail.Enums;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umamm="clr-namespace:UiPath.MicrosoftOffice365.Activities.Mail.Models;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:usau="clr-namespace:UiPath.Shared.Activities.Utils;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umag="clr-namespace:UiPath.MicrosoftOffice365.Activities.General;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umage="clr-namespace:UiPath.MicrosoftOffice365.Activities.General.Enums;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_Subject" Type="InArgument(x:String)" />
+    <x:Property Name="in_Html" Type="InArgument(x:String)" />
+    <x:Property Name="in_Attachments" Type="InArgument(s:String[])" />
+    <x:Property Name="in_Recipients" Type="InArgument(s:String[])" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.MicrosoftOffice365.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Send Reporter HTML directly through bound Outlook connection" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables><Variable Name="strMessageId" x:TypeArguments="x:String" /><Variable Name="logoAttachmentStatus" x:TypeArguments="x:Int32" /></Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log direct Outlook submission start" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Submitting Reporter notification to Outlook.&quot;]" />
+    <If Condition="[CStr(in_Config(&quot;OutlookConnectionId&quot;)) &lt;&gt; &quot;ac567cab-dbf9-4d5b-861c-344d149c4337&quot; OrElse String.IsNullOrWhiteSpace(in_Subject) OrElse String.IsNullOrWhiteSpace(in_Html) OrElse in_Recipients Is Nothing OrElse in_Recipients.Length=0 OrElse in_Attachments Is Nothing OrElse in_Attachments.Length&gt;1]" DisplayName="Require validated transport inputs" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Reject invalid direct Outlook input" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <Throw DisplayName="Fail before Outlook submission" Exception="[New ArgumentException(&quot;Invalid Reporter Outlook connection or email inputs.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <umam:SendMailConnections ArgumentAttachmentPaths="{x:Null}" AttachmentList="{x:Null}" Attachments="{x:Null}" ConnectionAccountName="{x:Null}" ContinueOnError="{x:Null}" MailboxBackup="{x:Reference __ReferenceID1}" ReplyTo="{x:Null}" SensitivityLabelId="{x:Null}" TextBody="{x:Null}" AttachmentInputMode="FilePaths" AttachmentPaths="[in_Attachments]" AuthScopesInvalid="False" Bcc="[CStr(in_Config(&quot;EmailBcc&quot;)).Split(New Char(){&quot;;&quot;c,&quot;,&quot;c},StringSplitOptions.RemoveEmptyEntries).Select(Function(a) a.Trim()).ToArray()]" Body="[in_Html]" Cc="[CStr(in_Config(&quot;EmailCc&quot;)).Split(New Char(){&quot;;&quot;c,&quot;,&quot;c},StringSplitOptions.RemoveEmptyEntries).Select(Function(a) a.Trim()).ToArray()]" ConnectionId="ac567cab-dbf9-4d5b-861c-344d149c4337" DisplayName="Prepare Reporter branded email with workbook" sap2010:WorkflowViewState.IdRef="SendMailConnections_1" Importance="Normal" InputType="HTML" IsDeliveryReceiptRequested="False" IsReadReceiptRequested="False" SaveAsDraft="True" Result="[strMessageId]" Subject="[in_Subject]" To="[in_Recipients]" UseConnectionService="True" UseSharedMailbox="False">
+      <umam:SendMailConnections.AttachmentsBackup>
+        <usau:BackupSlot x:TypeArguments="umame:AttachmentInputMode" StoredValue="FilePaths">
+          <usau:BackupSlot.BackupValues>
+            <scg:Dictionary x:TypeArguments="umame:AttachmentInputMode, scg:List(x:Object)" />
+          </usau:BackupSlot.BackupValues>
+        </usau:BackupSlot>
+      </umam:SendMailConnections.AttachmentsBackup>
+      <umam:SendMailConnections.InputTypeBackup>
+        <usau:BackupSlot x:TypeArguments="umame:BodyInputType" StoredValue="HTML">
+          <usau:BackupSlot.BackupValues>
+            <scg:Dictionary x:TypeArguments="umame:BodyInputType, scg:List(x:Object)" />
+          </usau:BackupSlot.BackupValues>
+        </usau:BackupSlot>
+      </umam:SendMailConnections.InputTypeBackup>
+      <umam:SendMailConnections.Mailbox>
+        <InArgument x:TypeArguments="x:String" x:Name="__ReferenceID0" />
+      </umam:SendMailConnections.Mailbox>
+      <umam:SendMailConnections.MailboxArg>
+        <umamm:MailboxArgument SharedMailbox="{x:Reference __ReferenceID0}" UseSharedMailbox="False">
+          <umamm:MailboxArgument.Backup>
+            <usau:BackupSlot x:TypeArguments="umame:MailboxSelectionMode" x:Name="__ReferenceID1" StoredValue="NoMailbox">
+              <usau:BackupSlot.BackupValues>
+                <scg:Dictionary x:TypeArguments="umame:MailboxSelectionMode, scg:List(x:Object)" />
+              </usau:BackupSlot.BackupValues>
+            </usau:BackupSlot>
+          </umamm:MailboxArgument.Backup>
+        </umamm:MailboxArgument>
+      </umam:SendMailConnections.MailboxArg>
+    </umam:SendMailConnections>
+    <If DisplayName="Require prepared Outlook draft ID" Condition="[String.IsNullOrWhiteSpace(strMessageId)]" sap2010:WorkflowViewState.IdRef="If_DraftId"><If.Then><Sequence DisplayName="Reject missing draft identity" sap2010:WorkflowViewState.IdRef="Sequence_DraftId"><Throw DisplayName="Draft ID required" Exception="[New InvalidOperationException(&quot;Outlook did not return a draft ID. Email was not submitted.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_DraftId" /></Sequence></If.Then></If>
+    <umag:HttpRequestConnections DisplayName="Attach shared inline brand logo" sap2010:WorkflowViewState.IdRef="HttpRequestConnections_Logo" ConnectionId="ac567cab-dbf9-4d5b-861c-344d149c4337" UseConnectionService="True" RequestUrl="[&quot;/me/messages/&quot; &amp; Uri.EscapeDataString(strMessageId) &amp; &quot;/attachments&quot;]" Body="[DirectCast(in_Config(&quot;EmailLogoAttachmentJson&quot;),String)]" HeadersVariable="[New Dictionary(Of String,String) From {{&quot;Content-Type&quot;,&quot;application/json&quot;}}]" ResponseStatus="[logoAttachmentStatus]">
+      <umag:HttpRequestConnections.RequestMethod><InArgument x:TypeArguments="umage:RequestMethod">POST</InArgument></umag:HttpRequestConnections.RequestMethod>
+    </umag:HttpRequestConnections>
+    <If DisplayName="Require confirmed inline logo attachment" Condition="[logoAttachmentStatus&lt;&gt;201]" sap2010:WorkflowViewState.IdRef="If_LogoStatus"><If.Then><Sequence DisplayName="Keep unconfirmed draft unsent" sap2010:WorkflowViewState.IdRef="Sequence_LogoStatus"><Throw DisplayName="Reject missing logo confirmation" Exception="[New InvalidOperationException(&quot;Outlook did not confirm the inline logo. The draft was not sent.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_LogoStatus" /></Sequence></If.Then></If>
+    <umam:SendDraftEmailConnections DisplayName="Send Reporter branded email" sap2010:WorkflowViewState.IdRef="SendDraftEmailConnections_1" ConnectionId="ac567cab-dbf9-4d5b-861c-344d149c4337" UseConnectionService="True" MessageId="[strMessageId]">
+      <umam:SendDraftEmailConnections.MailboxArg><umamm:MailboxArgument UseSharedMailbox="False"><umamm:MailboxArgument.Backup><usau:BackupSlot x:TypeArguments="umame:MailboxSelectionMode" StoredValue="NoMailbox"><usau:BackupSlot.BackupValues><scg:Dictionary x:TypeArguments="umame:MailboxSelectionMode, scg:List(x:Object)" /></usau:BackupSlot.BackupValues></usau:BackupSlot></umamm:MailboxArgument.Backup></umamm:MailboxArgument></umam:SendDraftEmailConnections.MailboxArg>
+    </umam:SendDraftEmailConnections>
+  </Sequence>
+</Activity>

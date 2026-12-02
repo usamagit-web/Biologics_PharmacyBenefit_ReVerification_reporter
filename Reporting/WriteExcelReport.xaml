@@ -1,0 +1,165 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="WriteExcelReport" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_dt_Details" Type="InArgument(sd:DataTable)" />
+    <x:Property Name="in_dt_Summary" Type="InArgument(sd:DataTable)" />
+    <x:Property Name="out_ReportPath" Type="OutArgument(x:String)" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Excel.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Excel</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Write and verify branded Excel report" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="sd:DataTable" Name="dt_details" />
+      <Variable x:TypeArguments="sd:DataTable" Name="dt_summary" />
+      <Variable x:TypeArguments="sd:DataTable" Name="dt_metadata" />
+      <Variable x:TypeArguments="sd:DataTable" Name="dt_readback" />
+      <Variable x:TypeArguments="x:String" Name="reportPath" />
+      <Variable x:TypeArguments="x:String" Name="partialPath" />
+      <Variable x:TypeArguments="x:String" Name="filename" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <If Condition="[in_dt_Details.Rows.Count &gt; 1048570]" DisplayName="Require report within Excel row limit" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Reject oversized workbook" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <Throw DisplayName="Stop rather than truncate detail rows" Exception="[New InvalidOperationException(&quot;Details exceed Excel worksheet capacity.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:LogMessage DisplayName="Log workbook generation start" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Reporter workbook generation started.&quot;]" />
+    <Assign DisplayName="Copy details for safe cell preparation" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="sd:DataTable">[dt_details]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="sd:DataTable">[in_dt_Details.Copy()]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Copy summary for workbook export" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="sd:DataTable">[dt_summary]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="sd:DataTable">[in_dt_Summary.Copy()]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Prepare detail cells without changing report logic" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Reporting/PrepareWorkbookCells.xaml">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="sd:DataTable" x:Key="in_dt_Table">[dt_details]</InArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <Assign DisplayName="Create workbook metadata table" sap2010:WorkflowViewState.IdRef="Assign_3">
+      <Assign.To>
+        <OutArgument x:TypeArguments="sd:DataTable">[dt_metadata]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="sd:DataTable">[New DataTable()]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:AddDataColumn x:TypeArguments="x:String" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" Unique="{x:Null}" ColumnName="Label" DataTable="[dt_metadata]" DisplayName="Add metadata label column" sap2010:WorkflowViewState.IdRef="AddDataColumn`1_1" MaxLength="[-1]" />
+    <ui:AddDataColumn x:TypeArguments="x:Object" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" MaxLength="{x:Null}" Unique="{x:Null}" ColumnName="Value" DataTable="[dt_metadata]" DisplayName="Add metadata value column" sap2010:WorkflowViewState.IdRef="AddDataColumn`1_2" />
+    <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[New Object(){&quot;Period start UTC (inclusive)&quot;,CStr(in_Config(&quot;ReportingPeriodStartUtc&quot;))}]" DataTable="[dt_metadata]" DisplayName="Record reporting start UTC" sap2010:WorkflowViewState.IdRef="AddDataRow_1" />
+    <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[New Object(){&quot;Period end UTC (exclusive)&quot;,CStr(in_Config(&quot;ReportingPeriodEndUtc&quot;))}]" DataTable="[dt_metadata]" DisplayName="Record reporting end UTC" sap2010:WorkflowViewState.IdRef="AddDataRow_2" />
+    <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[New Object(){&quot;Source queue&quot;,If(in_Config.ContainsKey(&quot;ReportingQueueName&quot;),CStr(in_Config(&quot;ReportingQueueName&quot;)),CStr(in_Config(&quot;OrchestratorQueueName&quot;)))}]" DataTable="[dt_metadata]" DisplayName="Record source queue" sap2010:WorkflowViewState.IdRef="AddDataRow_3" />
+    <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[New Object(){&quot;Folder&quot;,CStr(in_Config(&quot;OrchestratorQueueFolder&quot;))}]" DataTable="[dt_metadata]" DisplayName="Record source folder" sap2010:WorkflowViewState.IdRef="AddDataRow_4" />
+    <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[New Object(){&quot;Generated UTC&quot;,DateTime.UtcNow.ToString(&quot;yyyy-MM-dd HH:mm:ss&quot;,CultureInfo.InvariantCulture)}]" DataTable="[dt_metadata]" DisplayName="Record report generation UTC" sap2010:WorkflowViewState.IdRef="AddDataRow_5" />
+    <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[New Object(){&quot;Report run ID&quot;,CStr(in_Config(&quot;_RunId&quot;))}]" DataTable="[dt_metadata]" DisplayName="Record report correlation ID" sap2010:WorkflowViewState.IdRef="AddDataRow_6" />
+    <ui:CreateDirectory ContinueOnError="{x:Null}" Output="{x:Null}" DisplayName="Create configured report output directory" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" Path="[CStr(in_Config(&quot;OutputDirectory&quot;))]" />
+    <Assign DisplayName="Choose unique report filename" sap2010:WorkflowViewState.IdRef="Assign_4">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[filename]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[CStr(in_Config("OutputFilePrefix")) &amp; "_" &amp; If(in_Config.ContainsKey("_ReportDate"),CStr(in_Config("_ReportDate")) &amp; "_",String.Empty) &amp; DateTime.UtcNow.ToString("yyyyMMdd_HHmmss",CultureInfo.InvariantCulture) &amp; "_" &amp; CStr(in_Config("_RunId"))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Resolve final workbook path" sap2010:WorkflowViewState.IdRef="Assign_5">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[reportPath]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[Path.GetFullPath(Path.Combine(CStr(in_Config("OutputDirectory")),filename &amp; ".xlsx"))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Resolve partial workbook path" sap2010:WorkflowViewState.IdRef="Assign_6">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[partialPath]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[Path.GetFullPath(Path.Combine(CStr(in_Config("OutputDirectory")),filename &amp; ".partial.xlsx"))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:CopyFile ContinueOnError="{x:Null}" DestinationResource="{x:Null}" PathResource="{x:Null}" Destination="[partialPath]" DisplayName="Copy approved blue and orange workbook template" sap2010:WorkflowViewState.IdRef="CopyFile_1" Path="[CStr(in_Config(&quot;WorkbookTemplatePath&quot;))]" />
+    <ui:WriteRange AddHeaders="False" DataTable="[dt_metadata]" DisplayName="Write report period and provenance" sap2010:WorkflowViewState.IdRef="WriteRange_1" SheetName="Summary" StartingCell="A5" WorkbookPath="[partialPath]" />
+    <ui:WriteRange DataTable="[dt_summary]" DisplayName="Write numeric summary counts" sap2010:WorkflowViewState.IdRef="WriteRange_2" SheetName="Summary" StartingCell="A13" WorkbookPath="[partialPath]" />
+    <ui:WriteRange DataTable="[dt_details]" DisplayName="Write queue attempt details" sap2010:WorkflowViewState.IdRef="WriteRange_3" SheetName="Details" StartingCell="A6" WorkbookPath="[partialPath]" />
+    <ui:ReadRange AddHeaders="True" DataTable="[dt_readback]" DisplayName="Read back written summary" sap2010:WorkflowViewState.IdRef="ReadRange_1" Range="[&quot;A13:C&quot; &amp; (13+dt_summary.Rows.Count).ToString()]" SheetName="Summary" WorkbookPath="[partialPath]" />
+    <If Condition="[dt_readback.Rows.Count &lt;&gt; dt_summary.Rows.Count OrElse Not dt_readback.Columns.Contains(&quot;Count&quot;)]" DisplayName="Require complete summary readback" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Then>
+        <Sequence DisplayName="Reject incomplete summary workbook" sap2010:WorkflowViewState.IdRef="Sequence_3">
+          <Throw DisplayName="Stop failed summary verification" Exception="[New InvalidOperationException(&quot;Reporter summary readback did not match expected dimensions.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:ReadRange AddHeaders="True" DataTable="[dt_readback]" DisplayName="Read back written attempt details" sap2010:WorkflowViewState.IdRef="ReadRange_2" Range="[&quot;A6:AJ&quot; &amp; (6+dt_details.Rows.Count).ToString()]" SheetName="Details" WorkbookPath="[partialPath]" />
+    <If Condition="[dt_readback.Rows.Count &lt;&gt; dt_details.Rows.Count OrElse dt_readback.Columns.Count &lt;&gt; dt_details.Columns.Count]" DisplayName="Require complete details readback" sap2010:WorkflowViewState.IdRef="If_3">
+      <If.Then>
+        <Sequence DisplayName="Reject incomplete detail workbook" sap2010:WorkflowViewState.IdRef="Sequence_4">
+          <Throw DisplayName="Stop failed detail verification" Exception="[New InvalidOperationException(&quot;Reporter detail readback did not match expected dimensions.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_3" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:MoveFile ContinueOnError="{x:Null}" DestinationResource="{x:Null}" PathResource="{x:Null}" Destination="[reportPath]" DisplayName="Promote verified workbook without overwriting" sap2010:WorkflowViewState.IdRef="MoveFile_1" Path="[partialPath]" />
+    <Assign DisplayName="Record promoted workbook verification provenance" sap2010:WorkflowViewState.IdRef="Assign_8">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[in_Config("_VerifiedReportPath")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[reportPath]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Return completed report path" sap2010:WorkflowViewState.IdRef="Assign_7">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[out_ReportPath]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[reportPath]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Log verified workbook completion" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Info" Message="[&quot;Reporter workbook saved and verified. Run=&quot; &amp; CStr(in_Config(&quot;_RunId&quot;))]" />
+  </Sequence>
+</Activity>

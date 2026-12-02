@@ -1,0 +1,150 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="ReadReportingHistory" this:ReadReportingHistory.in_TransportWorkflow="Reporting/Daily/ReportingTransport.xaml" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:this="clr-namespace:" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_TransportWorkflow" Type="InArgument(x:String)" />
+    <x:Property Name="out_History" Type="OutArgument(scg:Dictionary(x:String, njl:JObject))" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Newtonsoft.Json</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Load complete durable reporting ledger before queue consumption" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="s:String[]" Name="keys" />
+      <Variable x:TypeArguments="x:String" Name="text" />
+      <Variable x:TypeArguments="x:String" Name="requestKey" />
+      <Variable x:TypeArguments="x:String" Name="eventId" />
+      <Variable x:TypeArguments="njl:JObject" Name="parsed" />
+      <Variable x:TypeArguments="njl:JObject" Name="validEvent" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log helper start" Level="Trace" Message="Start ReadReportingHistory" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+    <Assign DisplayName="Create independent ordinal history index" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:Dictionary(x:String, njl:JObject)">[out_History]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, njl:JObject)">[New Dictionary(Of String,JObject)(StringComparer.Ordinal)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="List only the event history prefix" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="[in_TransportWorkflow]">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_Operation">List</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_Key">[DirectCast(in_Config("HistoryPrefix"),String) &amp; "/Events/"]</InArgument>
+        <OutArgument x:TypeArguments="s:String[]" x:Key="out_Keys">[keys]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <If Condition="[keys Is Nothing OrElse keys.Length&gt;CInt(in_Config(&quot;MaxHistoryEvents&quot;)) OrElse keys.Distinct(StringComparer.Ordinal).Count()&lt;&gt;keys.Length]" DisplayName="Require bounded complete unique history listing" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Stop incomplete or oversized history" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <Throw DisplayName="Invalid reporting history listing" Exception="[New InvalidOperationException(&quot;Reporting history is missing, duplicated or above the configured limit.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Read and validate every persisted event" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[keys]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="key" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Validate durable object and identity" sap2010:WorkflowViewState.IdRef="Sequence_3">
+            <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Read history object content" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="[in_TransportWorkflow]">
+              <ui:InvokeWorkflowFile.Arguments>
+                <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="in_Operation">Read</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="in_Key">[key]</InArgument>
+                <OutArgument x:TypeArguments="x:String" x:Key="out_Text">[text]</OutArgument>
+              </ui:InvokeWorkflowFile.Arguments>
+            </ui:InvokeWorkflowFile>
+            <Assign DisplayName="Parse durable event with explicit timestamp strings" sap2010:WorkflowViewState.IdRef="Assign_2">
+              <Assign.To>
+                <OutArgument x:TypeArguments="njl:JObject">[parsed]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="njl:JObject">[JsonConvert.DeserializeObject(Of JObject)(text,New JsonSerializerSettings With {.DateParseHandling=DateParseHandling.None})]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <TryCatch xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" DisplayName="Treat corrupt persisted history as a reporting invariant failure" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+              <TryCatch.Try>
+                <Sequence DisplayName="Validate stored contract before queue consumption" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                  <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Validate durable event schema" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" UnSafe="False" WorkflowFileName="Reporting/Events/ValidateReportingEvent.xaml">
+                    <ui:InvokeWorkflowFile.Arguments>
+                      <InArgument x:TypeArguments="njl:JObject" x:Key="in_Event">[parsed]</InArgument>
+                      <OutArgument x:TypeArguments="njl:JObject" x:Key="out_Event">[validEvent]</OutArgument>
+                      <OutArgument x:TypeArguments="x:String" x:Key="out_RequestKey">[requestKey]</OutArgument>
+                    </ui:InvokeWorkflowFile.Arguments>
+                  </ui:InvokeWorkflowFile>
+                </Sequence>
+              </TryCatch.Try>
+              <TryCatch.Catches>
+                <Catch x:TypeArguments="ui:BusinessRuleException" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+                  <ActivityAction x:TypeArguments="ui:BusinessRuleException">
+                    <ActivityAction.Argument>
+                      <DelegateInArgument x:TypeArguments="ui:BusinessRuleException" Name="historyError" />
+                    </ActivityAction.Argument>
+                    <Sequence DisplayName="Fault the report rather than skip corrupted history" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                      <Throw DisplayName="Preserve invalid stored contract as inner cause" Exception="[New InvalidOperationException(&quot;Persisted reporting event contract is invalid; history was not changed.&quot;,historyError)]" sap2010:WorkflowViewState.IdRef="Throw_3" />
+                    </Sequence>
+                  </ActivityAction>
+                </Catch>
+              </TryCatch.Catches>
+            </TryCatch>
+            <Assign DisplayName="Read persisted stable event identity" sap2010:WorkflowViewState.IdRef="Assign_3">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:String">[eventId]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:String">[CStr(validEvent("ReportingEventId"))]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <If Condition="[key&lt;&gt;DirectCast(in_Config(&quot;HistoryPrefix&quot;),String) &amp; &quot;/Events/&quot; &amp; eventId &amp; &quot;.json&quot; OrElse out_History.ContainsKey(eventId)]" DisplayName="Require canonical unique immutable object path" sap2010:WorkflowViewState.IdRef="If_2">
+              <If.Then>
+                <Sequence DisplayName="Reject misplaced or duplicate durable identity" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                  <Throw DisplayName="History identity and object key mismatch" Exception="[New InvalidOperationException(&quot;Durable event ID does not match its canonical storage key.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+                </Sequence>
+              </If.Then>
+            </If>
+            <Assign DisplayName="Index verified durable event" sap2010:WorkflowViewState.IdRef="Assign_4">
+              <Assign.To>
+                <OutArgument x:TypeArguments="njl:JObject">[out_History(eventId)]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="njl:JObject">[validEvent]</InArgument>
+              </Assign.Value>
+            </Assign>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <ui:LogMessage DisplayName="Log helper end" Level="Trace" Message="End ReadReportingHistory: Success" sap2010:WorkflowViewState.IdRef="LogMessage_2" />
+  </Sequence>
+</Activity>

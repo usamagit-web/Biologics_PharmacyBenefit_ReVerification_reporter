@@ -1,0 +1,215 @@
+[
+  {
+    "Event": {
+      "ReportingEventId": "daily-0",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST000-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T12:00:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST000",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 2,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "source-0"
+    },
+    "Run": {
+      "FaultOperation": "",
+      "MaxItems": 1000,
+      "ExpectedError": "InvalidOperationException",
+      "ExpectedReject": 0,
+      "CorruptReadback": false,
+      "ExpectedUploads": 0,
+      "MaxHistory": 10000,
+      "ExpectedTotal": 5,
+      "ExpectedEmailStatus": "Accepted",
+      "ExpectedAction": 3,
+      "ExpectedLimited": false,
+      "ReportDate": "2026-11-23",
+      "EmailFault": false,
+      "PatientQueueOverride": false,
+      "Queue": [
+        {
+          "ReportingEventId": "daily-0",
+          "MaxRetries": 1,
+          "Outcome": "NoInsuranceChange",
+          "IsSimulated": true,
+          "RequestReference": "TEST000-MOCK-2026",
+          "RetryNumber": 0,
+          "OutcomeRecordedAtUtc": "2026-11-23T12:00:00Z",
+          "Data": {
+            "ExceptionMessage": "",
+            "FailedStage": "",
+            "PatientIdentifier": "TEST000",
+            "ExceptionType": "",
+            "PatientIdentifierField": "DemoIdentifier"
+          },
+          "SchemaVersion": 1,
+          "VerificationCycle": "MOCK-2026",
+          "SourceProcess": "Performer",
+          "StatusApplied": false,
+          "IsTerminal": true,
+          "SourceAttemptId": "source-0"
+        }
+      ],
+      "ExpectedAck": 0,
+      "ExpectedEvents": 1,
+      "ExpectedFail": 0,
+      "TimeZone": "UTC",
+      "ExpectedEncoded": "",
+      "ExpectedHours": 24
+    },
+    "Name": "Unsupported stored schema"
+  },
+  {
+    "Event": {
+      "ReportingEventId": "daily-0",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST000-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T12:00:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST000",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": false,
+      "SourceAttemptId": "source-0"
+    },
+    "Run": {
+      "FaultOperation": "",
+      "MaxItems": 1000,
+      "ExpectedError": "InvalidOperationException",
+      "ExpectedReject": 0,
+      "CorruptReadback": false,
+      "ExpectedUploads": 0,
+      "MaxHistory": 10000,
+      "ExpectedTotal": 5,
+      "ExpectedEmailStatus": "Accepted",
+      "ExpectedAction": 3,
+      "ExpectedLimited": false,
+      "ReportDate": "2026-11-23",
+      "EmailFault": false,
+      "PatientQueueOverride": false,
+      "Queue": [
+        {
+          "ReportingEventId": "daily-0",
+          "MaxRetries": 1,
+          "Outcome": "NoInsuranceChange",
+          "IsSimulated": true,
+          "RequestReference": "TEST000-MOCK-2026",
+          "RetryNumber": 0,
+          "OutcomeRecordedAtUtc": "2026-11-23T12:00:00Z",
+          "Data": {
+            "ExceptionMessage": "",
+            "FailedStage": "",
+            "PatientIdentifier": "TEST000",
+            "ExceptionType": "",
+            "PatientIdentifierField": "DemoIdentifier"
+          },
+          "SchemaVersion": 1,
+          "VerificationCycle": "MOCK-2026",
+          "SourceProcess": "Performer",
+          "StatusApplied": false,
+          "IsTerminal": true,
+          "SourceAttemptId": "source-0"
+        }
+      ],
+      "ExpectedAck": 0,
+      "ExpectedEvents": 1,
+      "ExpectedFail": 0,
+      "TimeZone": "UTC",
+      "ExpectedEncoded": "",
+      "ExpectedHours": 24
+    },
+    "Name": "Nonterminal stored event"
+  },
+  {
+    "Event": {
+      "ReportingEventId": "daily-0",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST000-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T12:00:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": null,
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "source-0"
+    },
+    "Run": {
+      "FaultOperation": "",
+      "MaxItems": 1000,
+      "ExpectedError": "InvalidOperationException",
+      "ExpectedReject": 0,
+      "CorruptReadback": false,
+      "ExpectedUploads": 0,
+      "MaxHistory": 10000,
+      "ExpectedTotal": 5,
+      "ExpectedEmailStatus": "Accepted",
+      "ExpectedAction": 3,
+      "ExpectedLimited": false,
+      "ReportDate": "2026-11-23",
+      "EmailFault": false,
+      "PatientQueueOverride": false,
+      "Queue": [
+        {
+          "ReportingEventId": "daily-0",
+          "MaxRetries": 1,
+          "Outcome": "NoInsuranceChange",
+          "IsSimulated": true,
+          "RequestReference": "TEST000-MOCK-2026",
+          "RetryNumber": 0,
+          "OutcomeRecordedAtUtc": "2026-11-23T12:00:00Z",
+          "Data": {
+            "ExceptionMessage": "",
+            "FailedStage": "",
+            "PatientIdentifier": "TEST000",
+            "ExceptionType": "",
+            "PatientIdentifierField": "DemoIdentifier"
+          },
+          "SchemaVersion": 1,
+          "VerificationCycle": "MOCK-2026",
+          "SourceProcess": "Performer",
+          "StatusApplied": false,
+          "IsTerminal": true,
+          "SourceAttemptId": "source-0"
+        }
+      ],
+      "ExpectedAck": 0,
+      "ExpectedEvents": 1,
+      "ExpectedFail": 0,
+      "TimeZone": "UTC",
+      "ExpectedEncoded": "",
+      "ExpectedHours": 24
+    },
+    "Name": "Null stored patient context"
+  }
+]

@@ -1,0 +1,132 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="ExerciseDailyReportingRun" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:uta="clr-namespace:UiPath.Testing.Activities;assembly=UiPath.Testing.Activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_BaseConfig" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_Run" Type="InArgument(njl:JObject)" />
+    <x:Property Name="in_Store" Type="InArgument(scg:Dictionary(x:String, x:String))" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Newtonsoft.Json</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
+      <AssemblyReference>System.IO.FileSystem</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Testing.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Exercise actual daily Reporter against offline transports" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:Object)" Name="config" />
+      <Variable x:TypeArguments="s:Exception" Name="processingError" />
+      <Variable x:TypeArguments="x:String" Name="actualError" />
+      <Variable x:TypeArguments="sd:DataTable" Name="dt_readback" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log helper start" Level="Trace" Message="Start ExerciseDailyReportingRun" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+    <Assign DisplayName="Arrange isolated run config with caller-owned durable fake store" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[config]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[in_BaseConfig.Concat(New Dictionary(Of String,Object) From {{"ReportDate",CStr(in_Run("ReportDate"))},{"ReportingTimeZoneId",CStr(in_Run("TimeZone"))},{"ReportingQueueName",If(CBool(in_Run("PatientQueueOverride")),CStr(in_BaseConfig("OrchestratorQueueName")),CStr(in_BaseConfig("ReportingQueueName")))},{"MaxHistoryEvents",CInt(in_Run("MaxHistory"))},{"MaxReportingItemsPerRun",CInt(in_Run("MaxItems"))},{"OutputDirectory",Path.Combine(CStr(in_BaseConfig("OutputDirectory")),"SyntheticTests","Daily",Guid.NewGuid().ToString("N"))},{"_RunId",Guid.NewGuid().ToString("N")},{"_TestStore",in_Store},{"_TestQueue",DirectCast(in_Run("Queue"),JArray).Select(Function(e) If(e.Type=JTokenType.String,CStr(e),e.ToString(Formatting.None))).ToArray()},{"_TestQueueIndex",0},{"_TestTrace",String.Empty},{"_TestFaultOperation",CStr(in_Run("FaultOperation"))},{"_TestCorruptReadback",CBool(in_Run("CorruptReadback"))},{"_TestAckCount",0},{"_TestRejectCount",0},{"_TestFailCount",0},{"_TestUploadCount",0},{"_TestThrow",CBool(in_Run("EmailFault"))}}).GroupBy(Function(p) p.Key,StringComparer.Ordinal).ToDictionary(Function(g) g.Key,Function(g) g.Last().Value,StringComparer.Ordinal)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <TryCatch DisplayName="Capture actual daily reporting outcome" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+      <TryCatch.Try>
+        <Sequence DisplayName="Run actual history queue aggregation workbook and upload orchestration" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Invoke daily reporting with explicit fake queue bucket adapter" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Reporting/Daily/RunDailyReporting.xaml">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[config]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_TransportWorkflow">Tests/FakeReportingTransport.xaml</InArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+        </Sequence>
+      </TryCatch.Try>
+      <TryCatch.Catches>
+        <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+          <ActivityAction x:TypeArguments="s:Exception">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="s:Exception" Name="caught" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Retain actual original processing error for verification" sap2010:WorkflowViewState.IdRef="Sequence_3">
+              <Assign DisplayName="Capture daily run exception" sap2010:WorkflowViewState.IdRef="Assign_2">
+                <Assign.To>
+                  <OutArgument x:TypeArguments="s:Exception">[processingError]</OutArgument>
+                </Assign.To>
+                <Assign.Value>
+                  <InArgument x:TypeArguments="s:Exception">[caught]</InArgument>
+                </Assign.Value>
+              </Assign>
+            </Sequence>
+          </ActivityAction>
+        </Catch>
+      </TryCatch.Catches>
+    </TryCatch>
+    <Assign DisplayName="Read exact daily processing classification" sap2010:WorkflowViewState.IdRef="Assign_3">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[actualError]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[If(processingError Is Nothing,String.Empty,processingError.GetType().Name)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Assert expected daily processing error classification" Expression="[actualError=CStr(in_Run(&quot;ExpectedError&quot;))]" sap2010:WorkflowViewState.IdRef="VerifyExpression_1" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+    <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Assert durable event count after success or failure" Expression="[in_Store.Keys.Where(Function(k) k.StartsWith(CStr(config(&quot;HistoryPrefix&quot;)) &amp; &quot;/Events/&quot;,StringComparison.Ordinal)).Count()=CInt(in_Run(&quot;ExpectedEvents&quot;))]" sap2010:WorkflowViewState.IdRef="VerifyExpression_2" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+    <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Assert reporting acknowledgment rejection and technical retry ownership" Expression="[CInt(config(&quot;_TestAckCount&quot;))=CInt(in_Run(&quot;ExpectedAck&quot;)) AndAlso CInt(config(&quot;_TestRejectCount&quot;))=CInt(in_Run(&quot;ExpectedReject&quot;)) AndAlso CInt(config(&quot;_TestFailCount&quot;))=CInt(in_Run(&quot;ExpectedFail&quot;))]" sap2010:WorkflowViewState.IdRef="VerifyExpression_3" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+    <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Assert expected daily workbook uploads" Expression="[CInt(config(&quot;_TestUploadCount&quot;))=CInt(in_Run(&quot;ExpectedUploads&quot;))]" sap2010:WorkflowViewState.IdRef="VerifyExpression_4" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+    <If Condition="[processingError Is Nothing]" DisplayName="Verify actual daily workbook and KPI outputs" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Inspect selected day's verified workbook and same-day object key" sap2010:WorkflowViewState.IdRef="Sequence_4">
+          <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Assert reconciled daily total and actionable request count" Expression="[CInt(config(&quot;_KpiVerificationRequests&quot;))=CInt(in_Run(&quot;ExpectedTotal&quot;)) AndAlso CInt(config(&quot;_KpiActionRequired&quot;))=CInt(in_Run(&quot;ExpectedAction&quot;))]" sap2010:WorkflowViewState.IdRef="VerifyExpression_5" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+          <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Assert selected daily date and timezone-aware day length" Expression="[CStr(config(&quot;_ReportDate&quot;))=CStr(in_Run(&quot;ReportDate&quot;)) AndAlso (CDate(config(&quot;_PeriodEndUtc&quot;))-CDate(config(&quot;_PeriodStartUtc&quot;))).TotalHours=CInt(in_Run(&quot;ExpectedHours&quot;))]" sap2010:WorkflowViewState.IdRef="VerifyExpression_6" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+          <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Assert stable same-day bucket report object key" Expression="[CStr(config(&quot;_DailyReportBucketKey&quot;))=CStr(config(&quot;HistoryPrefix&quot;)) &amp; &quot;/Reports/Daily/&quot; &amp; CStr(in_Run(&quot;ReportDate&quot;)) &amp; &quot;/PharmacyBenefit_ReVerification_&quot; &amp; CStr(in_Run(&quot;ReportDate&quot;)) &amp; &quot;.xlsx&quot; AndAlso CStr(config(&quot;_TestLastUploadedKey&quot;))=CStr(config(&quot;_DailyReportBucketKey&quot;))]" sap2010:WorkflowViewState.IdRef="VerifyExpression_7" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+          <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Assert drain limit is visible instead of claiming complete backlog" Expression="[CBool(config(&quot;_QueueDrainLimited&quot;))=CBool(in_Run(&quot;ExpectedLimited&quot;)) AndAlso (Not CBool(in_Run(&quot;ExpectedLimited&quot;)) OrElse CInt(config(&quot;_TestQueueIndex&quot;))=CInt(in_Run(&quot;MaxItems&quot;)))]" sap2010:WorkflowViewState.IdRef="VerifyExpression_8" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+          <ui:ReadRange AddHeaders="True" DataTable="[dt_readback]" DisplayName="Read actual generated daily detail rows" sap2010:WorkflowViewState.IdRef="ReadRange_1" Range="[&quot;A6:AJ&quot; &amp; (6+CInt(in_Run(&quot;ExpectedTotal&quot;))).ToString()]" SheetName="Details" WorkbookPath="[CStr(config(&quot;_ReportPath&quot;))]" />
+          <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Assert workbook detail rows and terminal event identity column" Expression="[dt_readback.Rows.Count=CInt(in_Run(&quot;ExpectedTotal&quot;)) AndAlso dt_readback.Columns.Contains(&quot;ReportingEventId&quot;)]" sap2010:WorkflowViewState.IdRef="VerifyExpression_9" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+          <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Assert stored fake bucket workbook equals verified attachment bytes" Expression="[in_Store(CStr(config(&quot;_DailyReportBucketKey&quot;)))=Convert.ToBase64String(File.ReadAllBytes(CStr(config(&quot;_ReportPath&quot;))))]" sap2010:WorkflowViewState.IdRef="VerifyExpression_10" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Exercise actual success or failure notification through fake delivery only" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="Reporting/SendReporterNotification.xaml">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[config]</InArgument>
+        <InArgument x:TypeArguments="s:Exception" x:Key="in_Exception">[processingError]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_DeliveryWorkflow">Tests/FakeReporterDelivery.xaml</InArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Assert expected email result without changing processing outcome" Expression="[CStr(config(&quot;_EmailStatus&quot;))=CStr(in_Run(&quot;ExpectedEmailStatus&quot;)) AndAlso CInt(config(&quot;_TestDeliveryCount&quot;))=1 AndAlso If(processingError Is Nothing,String.Empty,processingError.GetType().Name)=actualError]" sap2010:WorkflowViewState.IdRef="VerifyExpression_11" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+    <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Assert success attaches verified workbook and failure attaches none" Expression="[DirectCast(config(&quot;_TestAttachments&quot;),String()).Length=If(processingError Is Nothing,1,0) AndAlso (processingError IsNot Nothing OrElse DirectCast(config(&quot;_TestAttachments&quot;),String())(0)=CStr(config(&quot;_VerifiedReportPath&quot;)))]" sap2010:WorkflowViewState.IdRef="VerifyExpression_12" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+    <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Assert approved logo and resolved KPI or failure stage placeholders" Expression="[CStr(config(&quot;_TestHtml&quot;)).Contains(&quot;cid:biologics-brand-logo&quot;) AndAlso Not CStr(config(&quot;_TestHtml&quot;)).Contains(&quot;{VerificationRequests}&quot;) AndAlso Not CStr(config(&quot;_TestHtml&quot;)).Contains(&quot;{FailedStage}&quot;)]" sap2010:WorkflowViewState.IdRef="VerifyExpression_13" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+    <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Assert action follow-up producer text is encoded" Expression="[String.IsNullOrEmpty(CStr(in_Run(&quot;ExpectedEncoded&quot;))) OrElse (CStr(config(&quot;_TestHtml&quot;)).Contains(CStr(in_Run(&quot;ExpectedEncoded&quot;))) AndAlso Not CStr(config(&quot;_TestHtml&quot;)).Contains(&quot;&lt;script&gt;alert&quot;) AndAlso Not CStr(config(&quot;_TestHtml&quot;)).Contains(&quot;&lt;img src=x&quot;))]" sap2010:WorkflowViewState.IdRef="VerifyExpression_14" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+    <ui:LogMessage DisplayName="Log helper end" Level="Trace" Message="End ExerciseDailyReportingRun: Success" sap2010:WorkflowViewState.IdRef="LogMessage_2" />
+  </Sequence>
+</Activity>

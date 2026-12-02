@@ -1,0 +1,129 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="ReportingTransport" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:ucas="clr-namespace:UiPath.Core.Activities.Storage;assembly=UiPath.System.Activities" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_Operation" Type="InArgument(x:String)" />
+    <x:Property Name="in_Key" Type="InArgument(x:String)" />
+    <x:Property Name="in_Text" Type="InArgument(x:String)" />
+    <x:Property Name="in_LocalPath" Type="InArgument(x:String)" />
+    <x:Property Name="out_Text" Type="OutArgument(x:String)" />
+    <x:Property Name="out_Keys" Type="OutArgument(s:String[])" />
+    <x:Property Name="out_Found" Type="OutArgument(x:Boolean)" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>UiPath.Core.Activities.Storage</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Reporting queue and durable bucket operations" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="ui:QueueItem" Name="item" />
+      <Variable x:TypeArguments="scg:IEnumerable(ucas:StorageFileInfo)" Name="files" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log helper start" Level="Trace" Message="Start ReportingTransport" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+    <Switch x:TypeArguments="x:String" DisplayName="Execute one reporting transport operation" Expression="[in_Operation]" sap2010:WorkflowViewState.IdRef="Switch`1_1">
+      <Switch.Default>
+        <Sequence DisplayName="Reject unsupported operation" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <Throw DisplayName="Unknown reporting operation" Exception="[New ArgumentException(&quot;Unknown reporting transport operation.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+        </Sequence>
+      </Switch.Default>
+      <Sequence x:Key="List" DisplayName="List immutable reporting history" sap2010:WorkflowViewState.IdRef="Sequence_3">
+        <ucas:ListStorageFiles Filter="[in_Key.TrimStart(&quot;/&quot;c) &amp; &quot;**&quot;]" TimeoutMS="{x:Null}" Directory="/" DisplayName="List configured history objects from bucket root" FolderPath="[DirectCast(in_Config(&quot;HistoryBucketFolder&quot;),String)]" sap2010:WorkflowViewState.IdRef="ListStorageFiles_1" Recursive="True" Result="[files]" StorageBucketName="[DirectCast(in_Config(&quot;HistoryBucketName&quot;),String)]" />
+        <Assign DisplayName="Return sorted object keys" sap2010:WorkflowViewState.IdRef="Assign_1">
+          <Assign.To>
+            <OutArgument x:TypeArguments="s:String[]">[out_Keys]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="s:String[]">[files.Select(Function(f) f.FileFullPath.TrimStart("/"c)).Where(Function(k) k.StartsWith(in_Key.TrimStart("/"c),StringComparison.Ordinal)).OrderBy(Function(k) k,StringComparer.Ordinal).ToArray()]</InArgument>
+          </Assign.Value>
+        </Assign>
+      </Sequence>
+      <Sequence x:Key="Read" DisplayName="Read durable event JSON" sap2010:WorkflowViewState.IdRef="Sequence_4">
+        <ucas:ReadStorageText TimeoutMS="{x:Null}" DisplayName="Read history object" FolderPath="[DirectCast(in_Config(&quot;HistoryBucketFolder&quot;),String)]" sap2010:WorkflowViewState.IdRef="ReadStorageText_1" Path="[in_Key]" Result="[out_Text]" StorageBucketName="[DirectCast(in_Config(&quot;HistoryBucketName&quot;),String)]" />
+      </Sequence>
+      <Sequence x:Key="Write" DisplayName="Persist event JSON" sap2010:WorkflowViewState.IdRef="Sequence_5">
+        <ucas:WriteStorageText TimeoutMS="{x:Null}" DisplayName="Write immutable event content" FolderPath="[DirectCast(in_Config(&quot;HistoryBucketFolder&quot;),String)]" sap2010:WorkflowViewState.IdRef="WriteStorageText_1" Path="[in_Key]" StorageBucketName="[DirectCast(in_Config(&quot;HistoryBucketName&quot;),String)]" Text="[in_Text]" />
+      </Sequence>
+      <Sequence x:Key="Get" DisplayName="Acquire reporting event only" sap2010:WorkflowViewState.IdRef="Sequence_6">
+        <ui:GetQueueItem ContinueOnError="{x:Null}" TimeoutMS="{x:Null}" DisplayName="Get reporting queue transaction" FilterStrategy="StartsWith" FolderPath="[DirectCast(in_Config(&quot;ReportingQueueFolder&quot;),String)]" sap2010:WorkflowViewState.IdRef="GetQueueItem_1" QueueType="[DirectCast(in_Config(&quot;ReportingQueueName&quot;),String)]" TransactionItem="[item]" />
+        <Assign DisplayName="Retain active reporting receipt" sap2010:WorkflowViewState.IdRef="Assign_2">
+          <Assign.To>
+            <OutArgument x:TypeArguments="x:Object">[in_Config("_ActiveReportingItem")]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="x:Object">[item]</InArgument>
+          </Assign.Value>
+        </Assign>
+        <Assign DisplayName="Indicate whether a reporting event was acquired" sap2010:WorkflowViewState.IdRef="Assign_3">
+          <Assign.To>
+            <OutArgument x:TypeArguments="x:Boolean">[out_Found]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="x:Boolean">[item IsNot Nothing]</InArgument>
+          </Assign.Value>
+        </Assign>
+        <Assign DisplayName="Read serialized event without silently accepting missing content" sap2010:WorkflowViewState.IdRef="Assign_4">
+          <Assign.To>
+            <OutArgument x:TypeArguments="x:String">[out_Text]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="x:String">[If(item Is Nothing,String.Empty,If(item.SpecificContent.ContainsKey("EventJson") AndAlso TypeOf item.SpecificContent("EventJson") Is String,DirectCast(item.SpecificContent("EventJson"),String),"INVALID_REPORTING_EVENT_CONTENT"))]</InArgument>
+          </Assign.Value>
+        </Assign>
+      </Sequence>
+      <Sequence x:Key="Ack" DisplayName="Acknowledge durable reporting event" sap2010:WorkflowViewState.IdRef="Sequence_7">
+        <ui:SetTransactionStatus ContinueOnError="{x:Null}" Reason="{x:Null}" TimeoutMS="{x:Null}" DisplayName="Mark reporting event successful after readback" ErrorType="Business" sap2010:WorkflowViewState.IdRef="SetTransactionStatus_1" Status="Successful" TransactionItem="[DirectCast(in_Config(&quot;_ActiveReportingItem&quot;),QueueItem)]">
+          <ui:SetTransactionStatus.Analytics>
+            <scg:Dictionary x:TypeArguments="x:String, InArgument" />
+          </ui:SetTransactionStatus.Analytics>
+          <ui:SetTransactionStatus.Output>
+            <scg:Dictionary x:TypeArguments="x:String, InArgument" />
+          </ui:SetTransactionStatus.Output>
+        </ui:SetTransactionStatus>
+      </Sequence>
+      <Sequence x:Key="Fail" DisplayName="Fail reporting delivery without changing patient result" sap2010:WorkflowViewState.IdRef="Sequence_8">
+        <ui:SetTransactionStatus ContinueOnError="{x:Null}" TimeoutMS="{x:Null}" DisplayName="Record failed reporting transaction" ErrorType="Application" sap2010:WorkflowViewState.IdRef="SetTransactionStatus_2" Reason="Reporting event could not be validated or durably stored. Review Reporter job logs." Status="Failed" TransactionItem="[DirectCast(in_Config(&quot;_ActiveReportingItem&quot;),QueueItem)]">
+          <ui:SetTransactionStatus.Analytics>
+            <scg:Dictionary x:TypeArguments="x:String, InArgument" />
+          </ui:SetTransactionStatus.Analytics>
+          <ui:SetTransactionStatus.Output>
+            <scg:Dictionary x:TypeArguments="x:String, InArgument" />
+          </ui:SetTransactionStatus.Output>
+        </ui:SetTransactionStatus>
+      </Sequence>
+      <Sequence x:Key="Upload" DisplayName="Replace daily report after local verification" sap2010:WorkflowViewState.IdRef="Sequence_9">
+        <ucas:UploadStorageFile FileResource="{x:Null}" TimeoutMS="{x:Null}" Destination="[in_Key]" DisplayName="Upload verified daily workbook at stable object key" FolderPath="[DirectCast(in_Config(&quot;ReportsBucketFolder&quot;),String)]" sap2010:WorkflowViewState.IdRef="UploadStorageFile_1" Path="[in_LocalPath]" StorageBucketName="[DirectCast(in_Config(&quot;ReportsBucketName&quot;),String)]" />
+        <ui:LogMessage DisplayName="Log verified workbook upload destination" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="Info" Message="[&quot;Daily workbook uploaded. Bucket=&quot; &amp; DirectCast(in_Config(&quot;ReportsBucketName&quot;),String) &amp; &quot;; key=&quot; &amp; in_Key]" />
+      </Sequence>
+      <Sequence x:Key="Reject" DisplayName="Reject malformed reporting event without retry" sap2010:WorkflowViewState.IdRef="Sequence_12">
+        <ui:SetTransactionStatus DisplayName="Record invalid reporting contract" TransactionItem="[DirectCast(in_Config(&quot;_ActiveReportingItem&quot;),QueueItem)]" Status="Failed" ErrorType="Business" Reason="Invalid reporting event contract. Review Reporter job logs." sap2010:WorkflowViewState.IdRef="SetTransactionStatus_3" />
+      </Sequence>
+    </Switch>
+    <ui:LogMessage DisplayName="Log helper end" Level="Trace" Message="End ReportingTransport: Success" sap2010:WorkflowViewState.IdRef="LogMessage_2" />
+  </Sequence>
+</Activity>

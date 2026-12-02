@@ -1,0 +1,243 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="BuildDailyEventTables" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_Events" Type="InArgument(njl:JArray)" />
+    <x:Property Name="out_dt_Details" Type="OutArgument(sd:DataTable)" />
+    <x:Property Name="out_dt_Summary" Type="OutArgument(sd:DataTable)" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
+      <AssemblyReference>System.Globalization</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Build daily outcomes as of the calendar day cutoff" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="scg:Dictionary(x:String, njl:JObject)" Default="[New Dictionary(Of String,JObject)(StringComparer.Ordinal)]" Name="latest" />
+      <Variable x:TypeArguments="njl:JObject" Name="validEvent" />
+      <Variable x:TypeArguments="x:String" Name="requestKey" />
+      <Variable x:TypeArguments="s:DateTime" Name="stamp" />
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:Object)" Name="values" />
+      <Variable x:TypeArguments="s:String[]" Default="[&quot;RequestKey,Reference,PatientIdentifier,PatientIdentifierField,VerificationCycle,QueueStatus,BusinessOutcome,ReportCategory,CountedRequest,IsCurrentAttempt,ItemId,AncestorId,RetryNumber,AttemptsObserved,ReportTimestampUtc,CreationTimeUtc,EndProcessingUtc,ExceptionType,ExceptionReason,ExceptionDetails,PayloadIssue,IsSimulated,StatusApplied,ManualReviewRequired,ProposedLastEvent,EligibilityStatus,ComparisonRule,SourceMode,SourceQueue,LastEventType,LastEventDate,OnFileBIN,OnFilePCN,OnFilePayerName,OnFileMemberId,PatientKey&quot;.Split(&quot;,&quot;c)]" Name="columns" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log helper start" Level="Trace" Message="Start BuildDailyEventTables" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+    <ui:ForEach x:TypeArguments="njl:JToken" CurrentIndex="{x:Null}" DisplayName="Validate and select latest event before day end" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[in_Events.OrderBy(Function(e) DateTimeOffset.Parse(CStr(e(&quot;OutcomeRecordedAtUtc&quot;)),CultureInfo.InvariantCulture).UtcTicks).ThenBy(Function(e) If(CStr(e(&quot;SourceProcess&quot;))=&quot;Performer&quot;,1,0)).ThenBy(Function(e) CStr(e(&quot;ReportingEventId&quot;)),StringComparer.Ordinal)]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="njl:JToken">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="njl:JToken" Name="entry" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Retain one final request outcome as of cutoff" sap2010:WorkflowViewState.IdRef="Sequence_2">
+            <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Validate durable event contract" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Reporting/Events/ValidateReportingEvent.xaml">
+              <ui:InvokeWorkflowFile.Arguments>
+                <InArgument x:TypeArguments="njl:JObject" x:Key="in_Event">[DirectCast(entry,JObject)]</InArgument>
+                <OutArgument x:TypeArguments="njl:JObject" x:Key="out_Event">[validEvent]</OutArgument>
+                <OutArgument x:TypeArguments="x:String" x:Key="out_RequestKey">[requestKey]</OutArgument>
+              </ui:InvokeWorkflowFile.Arguments>
+            </ui:InvokeWorkflowFile>
+            <If Condition="[DateTimeOffset.Parse(CStr(validEvent(&quot;OutcomeRecordedAtUtc&quot;)),CultureInfo.InvariantCulture).UtcDateTime&lt;CDate(in_Config(&quot;_PeriodEndUtc&quot;))]" DisplayName="Ignore future outcomes for historical day" sap2010:WorkflowViewState.IdRef="If_1">
+              <If.Then>
+                <Sequence DisplayName="Retain current outcome for request" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                  <Assign DisplayName="Index latest eligible request event" sap2010:WorkflowViewState.IdRef="Assign_1">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="njl:JObject">[latest(requestKey)]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="njl:JObject">[validEvent]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                </Sequence>
+              </If.Then>
+            </If>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <Assign DisplayName="Create daily detail table" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="sd:DataTable">[out_dt_Details]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="sd:DataTable">[New DataTable("Details")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Define compatible workbook detail schema" sap2010:WorkflowViewState.IdRef="ForEach`1_2" Values="[columns]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="column" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Add detail column" sap2010:WorkflowViewState.IdRef="Sequence_4">
+            <ui:AddDataColumn x:TypeArguments="x:Object" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" MaxLength="{x:Null}" Unique="{x:Null}" ColumnName="[column]" DataTable="[out_dt_Details]" DisplayName="Add detail field" sap2010:WorkflowViewState.IdRef="AddDataColumn`1_1" />
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <ui:ForEach x:TypeArguments="scg:KeyValuePair(x:String, njl:JObject)" CurrentIndex="{x:Null}" DisplayName="Map selected terminal events to workbook rows" sap2010:WorkflowViewState.IdRef="ForEach`1_3" Values="[latest.OrderBy(Function(p) p.Key,StringComparer.Ordinal)]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="scg:KeyValuePair(x:String, njl:JObject)">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="scg:KeyValuePair(x:String, njl:JObject)" Name="pair" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Create current in-day result row" sap2010:WorkflowViewState.IdRef="Sequence_5">
+            <Assign DisplayName="Read terminal timestamp" sap2010:WorkflowViewState.IdRef="Assign_3">
+              <Assign.To>
+                <OutArgument x:TypeArguments="s:DateTime">[stamp]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="s:DateTime">[DateTimeOffset.Parse(CStr(pair.Value("OutcomeRecordedAtUtc")),CultureInfo.InvariantCulture).UtcDateTime]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <If Condition="[stamp&gt;=CDate(in_Config(&quot;_PeriodStartUtc&quot;))]" DisplayName="Count terminal outcomes recorded in this day" sap2010:WorkflowViewState.IdRef="If_2">
+              <If.Then>
+                <Sequence DisplayName="Map one current request representative" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                  <Assign DisplayName="Create typed current outcome values" sap2010:WorkflowViewState.IdRef="Assign_4">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[values]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[New Dictionary(Of String,Object) From {{"RequestKey",pair.Key},{"Reference",CStr(pair.Value("RequestReference"))},{"PatientIdentifier",CStr(pair.Value("Data")("PatientIdentifier"))},{"PatientIdentifierField",CStr(pair.Value("Data")("PatientIdentifierField"))},{"VerificationCycle",CStr(pair.Value("VerificationCycle"))},{"QueueStatus",If(CStr(pair.Value("Outcome")).EndsWith("Exception"),"Failed","Successful")},{"BusinessOutcome",CStr(pair.Value("Outcome"))},{"ReportCategory",CStr(pair.Value("Outcome"))},{"CountedRequest",True},{"IsCurrentAttempt",True},{"ItemId",CStr(pair.Value("ReportingEventId"))},{"RetryNumber",CInt(pair.Value("RetryNumber"))},{"AttemptsObserved",CInt(pair.Value("RetryNumber"))+1},{"ReportTimestampUtc",stamp},{"CreationTimeUtc",DBNull.Value},{"AncestorId",CStr(pair.Value("SourceAttemptId"))},{"EndProcessingUtc",stamp},{"ExceptionType",CStr(pair.Value("Data")("ExceptionType"))},{"ExceptionReason",CStr(pair.Value("Data")("ExceptionMessage"))},{"ExceptionDetails",CStr(pair.Value("Data")("FailedStage"))},{"IsSimulated",CBool(pair.Value("IsSimulated")).ToString()},{"StatusApplied",CBool(pair.Value("StatusApplied")).ToString()},{"ManualReviewRequired",CStr(pair.Value("Outcome"))="ManualIntervention"},{"SourceMode",CStr(pair.Value("SourceProcess"))},{"SourceQueue",DirectCast(in_Config("ReportingQueueName"),String)},{"PatientKey",If(String.IsNullOrWhiteSpace(CStr(pair.Value("Data")("PatientIdentifier"))),String.Empty,CStr(pair.Value("Data")("PatientIdentifierField")).Length.ToString(CultureInfo.InvariantCulture) &amp; ":" &amp; CStr(pair.Value("Data")("PatientIdentifierField")) &amp; CStr(pair.Value("Data")("PatientIdentifier")))}}]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Retain available producer insurance and eligibility details" sap2010:WorkflowViewState.IdRef="ForEach`1_4" Values="[New String(){&quot;ProposedLastEvent&quot;,&quot;EligibilityStatus&quot;,&quot;ComparisonRule&quot;,&quot;LastEventType&quot;,&quot;LastEventDate&quot;,&quot;OnFileBIN&quot;,&quot;OnFilePCN&quot;,&quot;OnFilePayerName&quot;,&quot;OnFileMemberId&quot;}]">
+                    <ui:ForEach.Body>
+                      <ActivityAction x:TypeArguments="x:String">
+                        <ActivityAction.Argument>
+                          <DelegateInArgument x:TypeArguments="x:String" Name="field" />
+                        </ActivityAction.Argument>
+                        <Sequence DisplayName="Map optional detail text" sap2010:WorkflowViewState.IdRef="Sequence_7">
+                          <Assign DisplayName="Copy optional producer field" sap2010:WorkflowViewState.IdRef="Assign_5">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:Object">[values(field)]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:Object">[If(pair.Value("Data")(field) Is Nothing,String.Empty,pair.Value("Data")(field).ToString())]</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                        </Sequence>
+                      </ActivityAction>
+                    </ui:ForEach.Body>
+                  </ui:ForEach>
+                  <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[columns.Select(Function(k) If(values.ContainsKey(k),values(k),CObj(String.Empty))).ToArray()]" DataTable="[out_dt_Details]" DisplayName="Append current daily request result" sap2010:WorkflowViewState.IdRef="AddDataRow_1" />
+                </Sequence>
+              </If.Then>
+            </If>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <Assign DisplayName="Create daily summary table" sap2010:WorkflowViewState.IdRef="Assign_6">
+      <Assign.To>
+        <OutArgument x:TypeArguments="sd:DataTable">[out_dt_Summary]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="sd:DataTable">[New DataTable("Summary")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:AddDataColumn x:TypeArguments="x:String" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" MaxLength="[-1]" Unique="{x:Null}" ColumnName="Metric" DataTable="[out_dt_Summary]" DisplayName="Add metric label" sap2010:WorkflowViewState.IdRef="AddDataColumn`1_2" />
+    <ui:AddDataColumn x:TypeArguments="x:Int32" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" MaxLength="{x:Null}" Unique="{x:Null}" ColumnName="Count" DataTable="[out_dt_Summary]" DisplayName="Add integer count" sap2010:WorkflowViewState.IdRef="AddDataColumn`1_3" />
+    <ui:AddDataColumn x:TypeArguments="x:String" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" MaxLength="[-1]" Unique="{x:Null}" ColumnName="Definition" DataTable="[out_dt_Summary]" DisplayName="Add metric definition" sap2010:WorkflowViewState.IdRef="AddDataColumn`1_4" />
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Calculate existing request and patient summary metrics" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="Reporting/BuildReportSummary.xaml">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+        <InArgument x:TypeArguments="sd:DataTable" x:Key="in_dt_Details">[out_dt_Details]</InArgument>
+        <InArgument x:TypeArguments="x:Int32" x:Key="in_RetrievedAttempts">[in_Events.Count]</InArgument>
+        <InOutArgument x:TypeArguments="sd:DataTable" x:Key="io_dt_Summary">[out_dt_Summary]</InOutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <Sequence xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" DisplayName="Label event reporting separately from patient queue snapshots" sap2010:WorkflowViewState.IdRef="Sequence_8">
+      <Assign DisplayName="Remove operational queue-status and historical-row metrics" sap2010:WorkflowViewState.IdRef="Assign_7">
+        <Assign.To>
+          <OutArgument x:TypeArguments="sd:DataTable">[out_dt_Summary]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="sd:DataTable">[out_dt_Summary.AsEnumerable().Where(Function(r) Not CStr(r("Metric")).StartsWith("QueueStatus.",StringComparison.Ordinal) AndAlso CStr(r("Metric"))&lt;&gt;"AdditionalAttempts").CopyToDataTable()]</InArgument>
+        </Assign.Value>
+      </Assign>
+      <ui:ForEach x:TypeArguments="sd:DataRow" Values="[out_dt_Summary.AsEnumerable()]" DisplayName="Clarify daily event metric definitions" sap2010:WorkflowViewState.IdRef="ForEach`1_5">
+        <ui:ForEach.Body>
+          <ActivityAction x:TypeArguments="sd:DataRow">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="sd:DataRow" Name="metricRow" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Label durable event counts truthfully" sap2010:WorkflowViewState.IdRef="Sequence_9">
+              <Assign DisplayName="Distinguish durable events from queue attempts" sap2010:WorkflowViewState.IdRef="Assign_8">
+                <Assign.To>
+                  <OutArgument x:TypeArguments="x:Object">[metricRow("Metric")]</OutArgument>
+                </Assign.To>
+                <Assign.Value>
+                  <InArgument x:TypeArguments="x:Object">[If(CStr(metricRow("Metric"))="RetrievedAttempts","DurableTerminalEvents",If(CStr(metricRow("Metric"))="DetailAttempts","DailyRequestRows",CStr(metricRow("Metric"))))]</InArgument>
+                </Assign.Value>
+              </Assign>
+              <Assign DisplayName="Explain current final event basis" sap2010:WorkflowViewState.IdRef="Assign_9">
+                <Assign.To>
+                  <OutArgument x:TypeArguments="x:Object">[metricRow("Definition")]</OutArgument>
+                </Assign.To>
+                <Assign.Value>
+                  <InArgument x:TypeArguments="x:Object">[If(CStr(metricRow("Metric"))="DurableTerminalEvents","All immutable terminal events retained in the bucket, including other days and superseded outcomes.",If(CStr(metricRow("Metric"))="DailyRequestRows","One latest terminal event per request recorded in the selected day, as of its end cutoff.","Calculated from current daily terminal events. ManualIntervention is distinct from technical failure. Full event history remains in the bucket."))]</InArgument>
+                </Assign.Value>
+              </Assign>
+            </Sequence>
+          </ActivityAction>
+        </ui:ForEach.Body>
+      </ui:ForEach>
+      <Assign DisplayName="Label source outcome status rather than reporting queue acknowledgment" sap2010:WorkflowViewState.IdRef="Assign_10">
+        <Assign.To>
+          <OutArgument x:TypeArguments="x:String">[out_dt_Details.Columns("QueueStatus").ColumnName]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="x:String">SourceOutcomeStatus</InArgument>
+        </Assign.Value>
+      </Assign>
+      <Assign DisplayName="Label immutable event identity" sap2010:WorkflowViewState.IdRef="Assign_11">
+        <Assign.To>
+          <OutArgument x:TypeArguments="x:String">[out_dt_Details.Columns("ItemId").ColumnName]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="x:String">ReportingEventId</InArgument>
+        </Assign.Value>
+      </Assign>
+      <Assign DisplayName="Label source processing attempt identity" sap2010:WorkflowViewState.IdRef="Assign_12">
+        <Assign.To>
+          <OutArgument x:TypeArguments="x:String">[out_dt_Details.Columns("AncestorId").ColumnName]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="x:String">SourceAttemptId</InArgument>
+        </Assign.Value>
+      </Assign>
+    </Sequence>
+    <ui:LogMessage DisplayName="Log helper end" Level="Trace" Message="End BuildDailyEventTables: Success" sap2010:WorkflowViewState.IdRef="LogMessage_2" />
+  </Sequence>
+</Activity>

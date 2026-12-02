@@ -1,0 +1,25 @@
+{
+  "version": "2.0",
+  "resources": [
+    {
+      "activityDisplayName": "Prepare Reporter branded email with workbook",
+      "activityId": "SendMailConnections_1",
+      "resource": "Connection",
+      "key": "ac567cab-dbf9-4d5b-861c-344d149c4337",
+      "id": "Connectionac567cab-dbf9-4d5b-861c-344d149c4337ac567cab-dbf9-4d5b-861c-344d149c4337False",
+      "value": {
+        "ConnectionId": {
+          "defaultValue": "ac567cab-dbf9-4d5b-861c-344d149c4337",
+          "isExpression": false,
+          "displayName": "Connection",
+          "description": "The connection to be used"
+        }
+      },
+      "metadata": {
+        "BindingsVersion": "2.2",
+        "Connector": "uipath-microsoft-outlook365",
+        "UseConnectionService": "True"
+      }
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="ValidateReporterEmailConfig" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Net.Mail</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Net.Mail</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Validate editable Reporter email settings" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="validatedAddress" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log email settings validation" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Trace" Message="[&quot;Validating Reporter email settings.&quot;]" />
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Require all email configuration keys" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[&quot;ConfigScope,EmailSuccessEnabled,EmailFailureEnabled,EmailSuccessRecipients,EmailFailureRecipients,EmailCc,EmailBcc,OutlookConnectionId,EmailSuccessSubject,EmailFailureSubject,EmailSuccessHtml,EmailFailureHtml&quot;.Split(&quot;,&quot;c)]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="key" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Check email key" sap2010:WorkflowViewState.IdRef="Sequence_2">
+            <If Condition="[Not in_Config.ContainsKey(key) OrElse in_Config(key) Is Nothing]" DisplayName="Reject missing email key" sap2010:WorkflowViewState.IdRef="If_1">
+              <If.Then>
+                <Sequence DisplayName="Reject incomplete email config" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                  <Throw DisplayName="Name missing email key" Exception="[New ArgumentException(&quot;Missing Reporter email setting: &quot; &amp; key)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+                </Sequence>
+              </If.Then>
+            </If>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <If Condition="[CStr(in_Config(&quot;ConfigScope&quot;)) &lt;&gt; &quot;Reporter&quot; OrElse Not TypeOf in_Config(&quot;EmailSuccessEnabled&quot;) Is Boolean OrElse Not TypeOf in_Config(&quot;EmailFailureEnabled&quot;) Is Boolean]" DisplayName="Require Reporter scope and JSON booleans" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Then>
+        <Sequence DisplayName="Reject wrong configuration scope or toggle types" sap2010:WorkflowViewState.IdRef="Sequence_4">
+          <Throw DisplayName="Reject wrong scope or email switches" Exception="[New ArgumentException(&quot;ConfigScope must be Reporter and email switches must be JSON booleans.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[CStr(in_Config(&quot;OutlookConnectionId&quot;)) &lt;&gt; &quot;ac567cab-dbf9-4d5b-861c-344d149c4337&quot;]" DisplayName="Require existing bound Outlook connection" sap2010:WorkflowViewState.IdRef="If_3">
+      <If.Then>
+        <Sequence DisplayName="Reject connection mismatch" sap2010:WorkflowViewState.IdRef="Sequence_5">
+          <Throw DisplayName="Reject unbound Outlook account" Exception="[New ArgumentException(&quot;Rebind SendReporterOutlook to the configured Outlook connection before using a different account.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_3" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Validate both event templates" sap2010:WorkflowViewState.IdRef="ForEach`1_2" Values="[New String(){&quot;Success&quot;,&quot;Failure&quot;}]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="eventName" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Check subject HTML and recipients" sap2010:WorkflowViewState.IdRef="Sequence_6">
+            <If Condition="[String.IsNullOrWhiteSpace(CStr(in_Config(&quot;Email&quot; &amp; eventName &amp; &quot;Subject&quot;))) OrElse CStr(in_Config(&quot;Email&quot; &amp; eventName &amp; &quot;Subject&quot;)).IndexOfAny(New Char(){Convert.ToChar(13),Convert.ToChar(10)}) &gt;= 0 OrElse Not Regex.IsMatch(CStr(in_Config(&quot;Email&quot; &amp; eventName &amp; &quot;Html&quot;)),&quot;(?is)&lt;html\b.*&lt;/html&gt;&quot;) OrElse String.IsNullOrWhiteSpace(CStr(in_Config(&quot;Email&quot; &amp; eventName &amp; &quot;Recipients&quot;))) OrElse CStr(in_Config(&quot;Email&quot; &amp; eventName &amp; &quot;Subject&quot;)).Contains(&quot;{FollowUpHtml}&quot;)]" DisplayName="Require usable event email" sap2010:WorkflowViewState.IdRef="If_4">
+              <If.Then>
+                <Sequence DisplayName="Reject blank or malformed email" sap2010:WorkflowViewState.IdRef="Sequence_7">
+                  <Throw DisplayName="Reject unusable email template" Exception="[New ArgumentException(&quot;Reporter email requires recipients, a single-line subject and complete HTML.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_4" />
+                </Sequence>
+              </If.Then>
+            </If>
+            <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Reject unsupported template placeholders" sap2010:WorkflowViewState.IdRef="ForEach`1_3" Values="[Regex.Matches(CStr(in_Config(&quot;Email&quot; &amp; eventName &amp; &quot;Subject&quot;)) &amp; CStr(in_Config(&quot;Email&quot; &amp; eventName &amp; &quot;Html&quot;)),&quot;\{[A-Za-z][A-Za-z0-9]*\}&quot;).Cast(Of Match)().Select(Function(m) m.Value)]">
+              <ui:ForEach.Body>
+                <ActivityAction x:TypeArguments="x:String">
+                  <ActivityAction.Argument>
+                    <DelegateInArgument x:TypeArguments="x:String" Name="placeholder" />
+                  </ActivityAction.Argument>
+                  <Sequence DisplayName="Check supported placeholder" sap2010:WorkflowViewState.IdRef="Sequence_8">
+                    <If Condition="[Not New String(){&quot;{BrandName}&quot;,&quot;{RunId}&quot;,&quot;{PeriodStartUtc}&quot;,&quot;{PeriodEndUtc}&quot;,&quot;{QueueName}&quot;,&quot;{Folder}&quot;,&quot;{ReportFileName}&quot;,&quot;{ErrorType}&quot;,&quot;{ReportDate}&quot;,&quot;{ReportingTimeZoneId}&quot;,&quot;{VerificationRequests}&quot;,&quot;{UniquePatients}&quot;,&quot;{NoInsuranceChange}&quot;,&quot;{InsuranceChanged}&quot;,&quot;{ManualIntervention}&quot;,&quot;{BusinessException}&quot;,&quot;{SystemException}&quot;,&quot;{SimulatedRequests}&quot;,&quot;{StatusAppliedRequests}&quot;,&quot;{SuccessRate}&quot;,&quot;{FailureRate}&quot;,&quot;{ActionRequired}&quot;,&quot;{FollowUpHtml}&quot;,&quot;{FailedStage}&quot;,&quot;{DailyReportBucketKey}&quot;,&quot;{RejectedReportingEvents}&quot;,&quot;{QueueDrainStatus}&quot;}.Contains(placeholder)]" DisplayName="Require known token" sap2010:WorkflowViewState.IdRef="If_5">
+                      <If.Then>
+                        <Sequence DisplayName="Reject unsupported token" sap2010:WorkflowViewState.IdRef="Sequence_9">
+                          <Throw DisplayName="Name unsupported template token" Exception="[New ArgumentException(&quot;Unsupported Reporter email placeholder: &quot; &amp; placeholder)]" sap2010:WorkflowViewState.IdRef="Throw_5" />
+                        </Sequence>
+                      </If.Then>
+                    </If>
+                  </Sequence>
+                </ActivityAction>
+              </ui:ForEach.Body>
+            </ui:ForEach>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Validate configured recipient lists" sap2010:WorkflowViewState.IdRef="ForEach`1_4" Values="[New String(){&quot;EmailSuccessRecipients&quot;,&quot;EmailFailureRecipients&quot;,&quot;EmailCc&quot;,&quot;EmailBcc&quot;}]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="recipientKey" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Check recipient addresses" sap2010:WorkflowViewState.IdRef="Sequence_10">
+            <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Validate each recipient" sap2010:WorkflowViewState.IdRef="ForEach`1_5" Values="[CStr(in_Config(recipientKey)).Split(New Char(){&quot;;&quot;c,&quot;,&quot;c},StringSplitOptions.RemoveEmptyEntries)]">
+              <ui:ForEach.Body>
+                <ActivityAction x:TypeArguments="x:String">
+                  <ActivityAction.Argument>
+                    <DelegateInArgument x:TypeArguments="x:String" Name="address" />
+                  </ActivityAction.Argument>
+                  <Sequence DisplayName="Validate one email address" sap2010:WorkflowViewState.IdRef="Sequence_11">
+                    <Assign DisplayName="Parse configured address" sap2010:WorkflowViewState.IdRef="Assign_1">
+                      <Assign.To>
+                        <OutArgument x:TypeArguments="x:String">[validatedAddress]</OutArgument>
+                      </Assign.To>
+                      <Assign.Value>
+                        <InArgument x:TypeArguments="x:String">[New MailAddress(address.Trim()).Address]</InArgument>
+                      </Assign.Value>
+                    </Assign>
+                  </Sequence>
+                </ActivityAction>
+              </ui:ForEach.Body>
+            </ui:ForEach>
+            <If Condition="[(recipientKey=&quot;EmailSuccessRecipients&quot; OrElse recipientKey=&quot;EmailFailureRecipients&quot;) AndAlso CStr(in_Config(recipientKey)).Split(New Char(){&quot;;&quot;c,&quot;,&quot;c},StringSplitOptions.RemoveEmptyEntries).Length=0]" DisplayName="Require at least one event recipient" sap2010:WorkflowViewState.IdRef="If_6">
+              <If.Then>
+                <Sequence DisplayName="Reject empty recipient list" sap2010:WorkflowViewState.IdRef="Sequence_12">
+                  <Throw DisplayName="Reject separator-only recipients" Exception="[New ArgumentException(&quot;Reporter requires at least one recipient per event.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_6" />
+                </Sequence>
+              </If.Then>
+            </If>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <If DisplayName="Require the shared inline brand logo" Condition="[Not in_Config.ContainsKey(&quot;EmailLogoAttachmentJson&quot;) OrElse Not TypeOf in_Config(&quot;EmailLogoAttachmentJson&quot;) Is String OrElse String.IsNullOrWhiteSpace(CStr(in_Config(&quot;EmailLogoAttachmentJson&quot;))) OrElse Not CStr(in_Config(&quot;EmailSuccessHtml&quot;)).Contains(&quot;cid:biologics-brand-logo&quot;) OrElse Not CStr(in_Config(&quot;EmailFailureHtml&quot;)).Contains(&quot;cid:biologics-brand-logo&quot;)]" sap2010:WorkflowViewState.IdRef="If_LogoRequired">
+      <If.Then>
+        <Sequence DisplayName="Reject incomplete logo configuration" sap2010:WorkflowViewState.IdRef="Sequence_LogoRequired">
+          <Throw DisplayName="Shared logo configuration required" Exception="[New ArgumentException(&quot;Reporter templates require the configured inline Biologics logo attachment.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_LogoRequired" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If DisplayName="Validate logo attachment metadata" Condition="[CStr(JObject.Parse(CStr(in_Config(&quot;EmailLogoAttachmentJson&quot;)))(&quot;contentId&quot;)) &lt;&gt; &quot;biologics-brand-logo&quot; OrElse CStr(JObject.Parse(CStr(in_Config(&quot;EmailLogoAttachmentJson&quot;)))(&quot;contentType&quot;)) &lt;&gt; &quot;image/png&quot; OrElse Not CBool(JObject.Parse(CStr(in_Config(&quot;EmailLogoAttachmentJson&quot;)))(&quot;isInline&quot;)) OrElse Convert.FromBase64String(CStr(JObject.Parse(CStr(in_Config(&quot;EmailLogoAttachmentJson&quot;)))(&quot;contentBytes&quot;))).Length=0]" sap2010:WorkflowViewState.IdRef="If_LogoMetadata">
+      <If.Then>
+        <Sequence DisplayName="Reject invalid logo metadata" sap2010:WorkflowViewState.IdRef="Sequence_LogoMetadata">
+          <Throw DisplayName="Inline logo metadata mismatch" Exception="[New ArgumentException(&quot;Invalid inline logo attachment metadata.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_LogoMetadata" />
+        </Sequence>
+      </If.Then>
+    </If>
+  </Sequence>
+</Activity>

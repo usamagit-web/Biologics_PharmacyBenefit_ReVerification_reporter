@@ -1,0 +1,76 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="GetReadOnlyPage" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_Endpoint" Type="InArgument(x:String)" />
+    <x:Property Name="out_Response" Type="OutArgument(njl:JObject)" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Read Orchestrator collection" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="responseText" />
+      <Variable x:TypeArguments="x:Int32" Name="statusCode" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <If Condition="[Not (in_Endpoint.StartsWith(&quot;/odata/QueueItems?&quot;,StringComparison.Ordinal) OrElse in_Endpoint.StartsWith(&quot;/odata/QueueDefinitions?&quot;,StringComparison.Ordinal))]" DisplayName="Allow only approved read endpoints" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Reject unsupported endpoint" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <Throw DisplayName="Reject non-reporting request" Exception="[New ArgumentException(&quot;Reporter endpoint is not an approved collection read.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:OrchestratorHttpRequest JSONPayload="{x:Null}" ResponseHeaders="{x:Null}" DisplayName="GET queue data without reserving items" FolderPath="[CStr(in_Config(&quot;OrchestratorQueueFolder&quot;))]" sap2010:WorkflowViewState.IdRef="OrchestratorHttpRequest_1" Method="GET" RelativeEndpoint="[in_Endpoint]" Result="[responseText]" StatusCode="[statusCode]" TimeoutMS="[CInt(in_Config(&quot;RequestTimeoutMs&quot;))]" />
+    <If Condition="[statusCode &lt;&gt; 200]" DisplayName="Require HTTP success" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Then>
+        <Sequence DisplayName="Fail closed on retrieval error" sap2010:WorkflowViewState.IdRef="Sequence_3">
+          <Throw DisplayName="Stop incomplete report" Exception="[New InvalidOperationException(&quot;Reporter queue GET failed with HTTP &quot; &amp; statusCode.ToString() &amp; &quot;.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <Assign DisplayName="Parse response envelope" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="njl:JObject">[out_Response]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="njl:JObject">[JObject.Parse(responseText)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <If Condition="[Not TypeOf out_Response(&quot;value&quot;) Is JArray]" DisplayName="Require collection envelope" sap2010:WorkflowViewState.IdRef="If_3">
+      <If.Then>
+        <Sequence DisplayName="Reject missing collection" sap2010:WorkflowViewState.IdRef="Sequence_4">
+          <Throw DisplayName="Reject unexpected API response" Exception="[New InvalidOperationException(&quot;Reporter response has no queue collection.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_3" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:LogMessage DisplayName="Trace queue GET completed" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Trace" Message="[&quot;Reporter queue GET completed.&quot;]" />
+  </Sequence>
+</Activity>

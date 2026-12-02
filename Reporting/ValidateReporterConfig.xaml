@@ -1,0 +1,130 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="ValidateReporterConfig" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Validate central Reporter configuration" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <If Condition="[in_Config Is Nothing]" DisplayName="Require configuration dictionary" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Reject missing configuration" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <Throw DisplayName="Reject absent Reporter configuration" Exception="[New ArgumentException(&quot;Reporter configuration is required.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Check required Reporter settings" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[&quot;OrchestratorQueueName,OrchestratorQueueFolder,ReportingPeriodStartUtc,ReportingPeriodEndUtc,PageSize,MaxPages,RequestTimeoutMs,OutputDirectory,OutputFilePrefix,WorkbookTemplatePath,BrandName,ReportsBucketName,ReportsBucketFolder&quot;.Split(&quot;,&quot;c)]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="settingName" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Validate required setting" sap2010:WorkflowViewState.IdRef="Sequence_3">
+            <If Condition="[Not in_Config.ContainsKey(settingName) OrElse String.IsNullOrWhiteSpace(Convert.ToString(in_Config(settingName)))]" DisplayName="Require nonblank setting" sap2010:WorkflowViewState.IdRef="If_2">
+              <If.Then>
+                <Sequence DisplayName="Reject missing required value" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                  <Throw DisplayName="Name missing Reporter setting" Exception="[New ArgumentException(&quot;Missing Reporter setting: &quot; &amp; settingName)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+                </Sequence>
+              </If.Then>
+            </If>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <If Condition="[Not Regex.IsMatch(CStr(in_Config(&quot;ReportingPeriodStartUtc&quot;)),&quot;^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$&quot;) OrElse Not Regex.IsMatch(CStr(in_Config(&quot;ReportingPeriodEndUtc&quot;)),&quot;^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$&quot;)]" DisplayName="Require explicit UTC reporting boundaries" sap2010:WorkflowViewState.IdRef="If_3">
+      <If.Then>
+        <Sequence DisplayName="Reject ambiguous period timezone" sap2010:WorkflowViewState.IdRef="Sequence_5">
+          <Throw DisplayName="Require UTC ISO timestamps" Exception="[New ArgumentException(&quot;Reporting boundaries must use yyyy-MM-ddTHH:mm:ssZ.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_3" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <Assign DisplayName="Read inclusive UTC start" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[in_Config("_PeriodStartUtc")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[DateTimeOffset.ParseExact(CStr(in_Config("ReportingPeriodStartUtc")),"yyyy-MM-dd'T'HH:mm:ss'Z'",CultureInfo.InvariantCulture,DateTimeStyles.AssumeUniversal).UtcDateTime]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Read exclusive UTC end" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[in_Config("_PeriodEndUtc")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[DateTimeOffset.ParseExact(CStr(in_Config("ReportingPeriodEndUtc")),"yyyy-MM-dd'T'HH:mm:ss'Z'",CultureInfo.InvariantCulture,DateTimeStyles.AssumeUniversal).UtcDateTime]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <If Condition="[CDate(in_Config(&quot;_PeriodStartUtc&quot;)) &gt;= CDate(in_Config(&quot;_PeriodEndUtc&quot;)) OrElse CInt(in_Config(&quot;PageSize&quot;)) &lt; 1 OrElse CInt(in_Config(&quot;PageSize&quot;)) &gt; 100 OrElse CInt(in_Config(&quot;MaxPages&quot;)) &lt; 1 OrElse CInt(in_Config(&quot;RequestTimeoutMs&quot;)) &lt; 1000]" DisplayName="Require valid period and retrieval bounds" sap2010:WorkflowViewState.IdRef="If_4">
+      <If.Then>
+        <Sequence DisplayName="Reject invalid report limits" sap2010:WorkflowViewState.IdRef="Sequence_6">
+          <Throw DisplayName="Reject invalid period or page bounds" Exception="[New ArgumentException(&quot;Invalid Reporter period, page size (1-100), MaxPages or timeout.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_4" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[CStr(in_Config(&quot;OutputFilePrefix&quot;)).IndexOfAny(Path.GetInvalidFileNameChars()) &gt;= 0 OrElse CStr(in_Config(&quot;OutputFilePrefix&quot;)).Contains(&quot;..&quot;)]" DisplayName="Require safe workbook filename prefix" sap2010:WorkflowViewState.IdRef="If_5">
+      <If.Then>
+        <Sequence DisplayName="Reject invalid filename setting" sap2010:WorkflowViewState.IdRef="Sequence_7">
+          <Throw DisplayName="Reject unsafe output prefix" Exception="[New ArgumentException(&quot;Invalid Reporter OutputFilePrefix.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_5" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[Not File.Exists(CStr(in_Config(&quot;WorkbookTemplatePath&quot;)))]" DisplayName="Require installed workbook template" sap2010:WorkflowViewState.IdRef="If_6">
+      <If.Then>
+        <Sequence DisplayName="Reject missing report template" sap2010:WorkflowViewState.IdRef="Sequence_8">
+          <Throw DisplayName="Name missing template prerequisite" Exception="[New InvalidOperationException(&quot;Reporter workbook template is missing.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_6" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If DisplayName="Require fail-once Reporter framework policy" Condition="[Not in_Config.ContainsKey(&quot;MaxRetryNumber&quot;) OrElse CInt(in_Config(&quot;MaxRetryNumber&quot;)) &lt;&gt; 0 OrElse Not in_Config.ContainsKey(&quot;MaxConsecutiveSystemExceptions&quot;) OrElse CInt(in_Config(&quot;MaxConsecutiveSystemExceptions&quot;)) &lt;&gt; 1 OrElse Not in_Config.ContainsKey(&quot;ShouldMarkJobAsFaulted&quot;) OrElse Not CBool(in_Config(&quot;ShouldMarkJobAsFaulted&quot;))]" sap2010:WorkflowViewState.IdRef="If_7"><If.Then><Sequence DisplayName="Reject changed terminal failure policy" sap2010:WorkflowViewState.IdRef="Sequence_9"><Throw DisplayName="Require original failure to fault the job without retry" Exception="[New ArgumentException(&quot;Reporter requires MaxRetryNumber=0, MaxConsecutiveSystemExceptions=1 and ShouldMarkJobAsFaulted=true.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_7" /></Sequence></If.Then></If>
+    <ui:InvokeWorkflowFile DisplayName="Validate central email switches recipients and templates" WorkflowFileName="Reporting/ValidateReporterEmailConfig.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1"><ui:InvokeWorkflowFile.Arguments><InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument></ui:InvokeWorkflowFile.Arguments></ui:InvokeWorkflowFile>
+    <Assign DisplayName="Create one report correlation ID" sap2010:WorkflowViewState.IdRef="Assign_3">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[in_Config("_RunId")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[Guid.NewGuid().ToString("N")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Record retrieval start UTC" sap2010:WorkflowViewState.IdRef="Assign_4">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[in_Config("_SnapshotStartedUtc")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[DateTime.UtcNow]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Mark complete configuration validated" sap2010:WorkflowViewState.IdRef="Assign_5"><Assign.To><OutArgument x:TypeArguments="x:Object">[in_Config("_ConfigValidated")]</OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:Object">[True]</InArgument></Assign.Value></Assign>
+    <ui:LogMessage DisplayName="Log configuration accepted" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Reporter configuration accepted. Run=&quot; &amp; CStr(in_Config(&quot;_RunId&quot;))]" />
+  </Sequence>
+</Activity>

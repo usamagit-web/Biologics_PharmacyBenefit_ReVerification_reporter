@@ -1,0 +1,184 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="ValidateReportingEvent" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Event" Type="InArgument(njl:JObject)" />
+    <x:Property Name="out_Event" Type="OutArgument(njl:JObject)" />
+    <x:Property Name="out_RequestKey" Type="OutArgument(x:String)" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Globalization</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic.Core</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Validate final reporting event contract" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="s:DateTimeOffset" Name="recordedAt" />
+      <Variable x:TypeArguments="s:String[]" Default="[New String(){&quot;NoInsuranceChange&quot;,&quot;InsuranceChanged&quot;,&quot;ManualIntervention&quot;,&quot;BusinessException&quot;,&quot;SystemException&quot;}]" Name="outcomes" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log event validation start" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Trace" Message="[&quot;Start reporting event validation&quot;]" />
+    <If Condition="[in_Event Is Nothing]" DisplayName="Require event object" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Reject absent event" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <Throw DisplayName="Event required" Exception="[New BusinessRuleException(&quot;Reporting event object is required.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[in_Event(&quot;SchemaVersion&quot;) Is Nothing OrElse in_Event(&quot;SchemaVersion&quot;).Type&lt;&gt;JTokenType.Integer OrElse CLng(in_Event(&quot;SchemaVersion&quot;))&lt;&gt;1]" DisplayName="Require supported event schema" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Then>
+        <Sequence DisplayName="Reject unsupported schema" sap2010:WorkflowViewState.IdRef="Sequence_3">
+          <Throw DisplayName="Unsupported event schema" Exception="[New BusinessRuleException(&quot;Reporting event SchemaVersion must be integer 1.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Validate required event text" sap2010:WorkflowViewState.IdRef="ForEach_1" Values="[New String(){&quot;ReportingEventId&quot;,&quot;RequestReference&quot;,&quot;SourceProcess&quot;,&quot;SourceAttemptId&quot;,&quot;VerificationCycle&quot;,&quot;Outcome&quot;,&quot;OutcomeRecordedAtUtc&quot;}]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="field" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Check required text value" sap2010:WorkflowViewState.IdRef="Sequence_4">
+            <If Condition="[in_Event(field) Is Nothing OrElse in_Event(field).Type&lt;&gt;JTokenType.String OrElse String.IsNullOrWhiteSpace(CStr(in_Event(field))) OrElse CStr(in_Event(field)).Length&gt;512 OrElse CStr(in_Event(field))&lt;&gt;CStr(in_Event(field)).Trim()]" DisplayName="Reject missing null wrong or blank event field" sap2010:WorkflowViewState.IdRef="If_3">
+              <If.Then>
+                <Sequence DisplayName="Reject invalid named field" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                  <Throw DisplayName="Invalid event text" Exception="[New BusinessRuleException(&quot;Required trimmed reporting string: &quot; &amp; field)]" sap2010:WorkflowViewState.IdRef="Throw_3" />
+                </Sequence>
+              </If.Then>
+            </If>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <If Condition="[Not Regex.IsMatch(CStr(in_Event(&quot;ReportingEventId&quot;)),&quot;\A[A-Za-z0-9_-]{1,128}\z&quot;) OrElse Not New String(){&quot;Dispatcher&quot;,&quot;Performer&quot;}.Contains(CStr(in_Event(&quot;SourceProcess&quot;))) OrElse Not outcomes.Contains(CStr(in_Event(&quot;Outcome&quot;)))]" DisplayName="Require safe identity and recognized outcome" sap2010:WorkflowViewState.IdRef="If_4">
+      <If.Then>
+        <Sequence DisplayName="Reject unsafe identifier or unsupported category" sap2010:WorkflowViewState.IdRef="Sequence_6">
+          <Throw DisplayName="Invalid identity source or outcome" Exception="[New BusinessRuleException(&quot;Reporting event has an invalid ID, source or outcome.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_4" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[Not New String(){&quot;IsTerminal&quot;,&quot;IsSimulated&quot;,&quot;StatusApplied&quot;}.All(Function(k) in_Event(k) IsNot Nothing AndAlso in_Event(k).Type=JTokenType.Boolean) OrElse Not CBool(in_Event(&quot;IsTerminal&quot;))]" DisplayName="Require explicit terminal and simulation flags" sap2010:WorkflowViewState.IdRef="If_5">
+      <If.Then>
+        <Sequence DisplayName="Reject intermediate or ambiguous event" sap2010:WorkflowViewState.IdRef="Sequence_7">
+          <Throw DisplayName="Terminal event required" Exception="[New BusinessRuleException(&quot;Reporting accepts terminal events with explicit Boolean simulation flags only.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_5" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[Not New String(){&quot;RetryNumber&quot;,&quot;MaxRetries&quot;}.All(Function(k) in_Event(k) IsNot Nothing AndAlso in_Event(k).Type=JTokenType.Integer AndAlso CLng(in_Event(k))&gt;=0 AndAlso CLng(in_Event(k))&lt;=Integer.MaxValue)]" DisplayName="Require nonnegative retry metadata" sap2010:WorkflowViewState.IdRef="If_6">
+      <If.Then>
+        <Sequence DisplayName="Reject invalid retry values" sap2010:WorkflowViewState.IdRef="Sequence_8">
+          <Throw DisplayName="Invalid event retry metadata" Exception="[New BusinessRuleException(&quot;RetryNumber and MaxRetries must be nonnegative integers.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_6" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[CStr(in_Event(&quot;Outcome&quot;))=&quot;SystemException&quot; AndAlso CInt(in_Event(&quot;RetryNumber&quot;))&lt;CInt(in_Event(&quot;MaxRetries&quot;))]" DisplayName="Reject intermediate technical retry" sap2010:WorkflowViewState.IdRef="If_7">
+      <If.Then>
+        <Sequence DisplayName="Exclude nonfinal system attempt" sap2010:WorkflowViewState.IdRef="Sequence_9">
+          <Throw DisplayName="System retries not exhausted" Exception="[New BusinessRuleException(&quot;Intermediate technical retry attempts are not reporting events.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_7" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[CStr(in_Event(&quot;SourceProcess&quot;))=&quot;Dispatcher&quot; AndAlso Not New String(){&quot;BusinessException&quot;,&quot;SystemException&quot;}.Contains(CStr(in_Event(&quot;Outcome&quot;)))]" DisplayName="Dispatcher may report only terminal dispatch failure" sap2010:WorkflowViewState.IdRef="If_8">
+      <If.Then>
+        <Sequence DisplayName="Exclude dispatch from completed verifications" sap2010:WorkflowViewState.IdRef="Sequence_10">
+          <Throw DisplayName="Invalid Dispatcher outcome" Exception="[New BusinessRuleException(&quot;Successful queue dispatch is not a completed verification outcome.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_8" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[CBool(in_Event(&quot;IsSimulated&quot;)) AndAlso CBool(in_Event(&quot;StatusApplied&quot;))]" DisplayName="Reject simulated applied status" sap2010:WorkflowViewState.IdRef="If_9">
+      <If.Then>
+        <Sequence DisplayName="Reject inconsistent simulation" sap2010:WorkflowViewState.IdRef="Sequence_11">
+          <Throw DisplayName="Demo cannot claim applied status" Exception="[New BusinessRuleException(&quot;Simulated events cannot claim StatusApplied=true.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_9" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[Not DateTimeOffset.TryParseExact(CStr(in_Event(&quot;OutcomeRecordedAtUtc&quot;)),New String(){&quot;yyyy-MM-dd'T'HH:mm:ss'Z'&quot;,&quot;yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'&quot;},CultureInfo.InvariantCulture,DateTimeStyles.AssumeUniversal Or DateTimeStyles.AdjustToUniversal,recordedAt)]" DisplayName="Require unambiguous UTC event timestamp" sap2010:WorkflowViewState.IdRef="If_10">
+      <If.Then>
+        <Sequence DisplayName="Reject invalid timestamp" sap2010:WorkflowViewState.IdRef="Sequence_12">
+          <Throw DisplayName="UTC event timestamp required" Exception="[New BusinessRuleException(&quot;OutcomeRecordedAtUtc must be an ISO UTC timestamp ending in Z.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_10" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[Not TypeOf in_Event(&quot;Data&quot;) Is JObject]" DisplayName="Require event details object" sap2010:WorkflowViewState.IdRef="If_11">
+      <If.Then>
+        <Sequence DisplayName="Reject invalid details" sap2010:WorkflowViewState.IdRef="Sequence_13">
+          <Throw DisplayName="Event Data must be an object" Exception="[New BusinessRuleException(&quot;Reporting event Data must be a JSON object.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_11" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Require explicit optional text fields" sap2010:WorkflowViewState.IdRef="ForEach_2" Values="[New String(){&quot;PatientIdentifier&quot;,&quot;PatientIdentifierField&quot;,&quot;FailedStage&quot;,&quot;ExceptionType&quot;,&quot;ExceptionMessage&quot;}]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="field" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Check nullable business context represented as text" sap2010:WorkflowViewState.IdRef="Sequence_14">
+            <If Condition="[in_Event(&quot;Data&quot;)(field) Is Nothing OrElse in_Event(&quot;Data&quot;)(field).Type&lt;&gt;JTokenType.String]" DisplayName="Reject missing or non-string optional field" sap2010:WorkflowViewState.IdRef="If_12">
+              <If.Then>
+                <Sequence DisplayName="Reject malformed event details" sap2010:WorkflowViewState.IdRef="Sequence_15">
+                  <Throw DisplayName="Invalid reporting detail field" Exception="[New BusinessRuleException(&quot;Data must contain string field: &quot; &amp; field)]" sap2010:WorkflowViewState.IdRef="Throw_12" />
+                </Sequence>
+              </If.Then>
+            </If>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <If Condition="[New String(){&quot;BusinessException&quot;,&quot;SystemException&quot;}.Contains(CStr(in_Event(&quot;Outcome&quot;))) AndAlso (String.IsNullOrWhiteSpace(CStr(in_Event(&quot;Data&quot;)(&quot;FailedStage&quot;))) OrElse String.IsNullOrWhiteSpace(CStr(in_Event(&quot;Data&quot;)(&quot;ExceptionType&quot;))))]" DisplayName="Require failure classification context" sap2010:WorkflowViewState.IdRef="If_13">
+      <If.Then>
+        <Sequence DisplayName="Reject unclassified failure" sap2010:WorkflowViewState.IdRef="Sequence_16">
+          <Throw DisplayName="Failure stage and type required" Exception="[New BusinessRuleException(&quot;Terminal failure events require FailedStage and ExceptionType.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_13" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[New String(){&quot;NoInsuranceChange&quot;,&quot;InsuranceChanged&quot;,&quot;ManualIntervention&quot;}.Contains(CStr(in_Event(&quot;Outcome&quot;))) AndAlso (String.IsNullOrWhiteSpace(CStr(in_Event(&quot;Data&quot;)(&quot;PatientIdentifier&quot;))) OrElse String.IsNullOrWhiteSpace(CStr(in_Event(&quot;Data&quot;)(&quot;PatientIdentifierField&quot;))))]" DisplayName="Require identity for completed patient verification" sap2010:WorkflowViewState.IdRef="If_14"><If.Then><Throw DisplayName="Completed verification requires patient identity" Exception="[New BusinessRuleException(&quot;Completed verification events require patient identity and identifier field.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_14" /></If.Then></If>
+    <Assign DisplayName="Return independent validated event" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="njl:JObject">[out_Event]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="njl:JObject">[DirectCast(in_Event.DeepClone(),JObject)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Build unambiguous logical request key" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[out_RequestKey]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[CStr(in_Event("VerificationCycle")).Length.ToString(CultureInfo.InvariantCulture) &amp; ":" &amp; CStr(in_Event("VerificationCycle")) &amp; CStr(in_Event("RequestReference"))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Log event validation end" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Trace" Message="[&quot;End reporting event validation: Success&quot;]" />
+  </Sequence>
+</Activity>

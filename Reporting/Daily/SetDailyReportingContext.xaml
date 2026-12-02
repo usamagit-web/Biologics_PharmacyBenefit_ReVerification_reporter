@@ -1,0 +1,152 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="SetDailyReportingContext" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_Date" Type="InArgument(x:String)" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Globalization</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Validate reporting resources and set timezone-aware daily period" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="s:DateTime" Name="reportDate" />
+      <Variable x:TypeArguments="s:TimeZoneInfo" Name="zone" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log helper start" Level="Trace" Message="Start SetDailyReportingContext" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Require typed reporting integration settings" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[New String(){&quot;ReportingQueueName&quot;,&quot;ReportingQueueFolder&quot;,&quot;HistoryBucketName&quot;,&quot;HistoryBucketFolder&quot;,&quot;ReportsBucketName&quot;,&quot;ReportsBucketFolder&quot;,&quot;HistoryPrefix&quot;,&quot;ReportingTimeZoneId&quot;}]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="key" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Check integration value" sap2010:WorkflowViewState.IdRef="Sequence_2">
+            <If Condition="[Not in_Config.ContainsKey(key) OrElse Not TypeOf in_Config(key) Is String OrElse String.IsNullOrWhiteSpace(DirectCast(in_Config(key),String))]" DisplayName="Reject missing reporting setting" sap2010:WorkflowViewState.IdRef="If_1">
+              <If.Then>
+                <Sequence DisplayName="Stop invalid reporting bootstrap" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                  <Throw DisplayName="Require reporting resource setting" Exception="[New ArgumentException(&quot;Required reporting setting: &quot; &amp; key)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+                </Sequence>
+              </If.Then>
+            </If>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <If Condition="[String.Equals(DirectCast(in_Config(&quot;HistoryBucketName&quot;),String).Trim(),DirectCast(in_Config(&quot;ReportsBucketName&quot;),String).Trim(),StringComparison.OrdinalIgnoreCase)]" DisplayName="Keep JSON history and Excel reports in separate buckets" sap2010:WorkflowViewState.IdRef="If_5">
+      <If.Then>
+        <Sequence DisplayName="Reject shared history and report storage" sap2010:WorkflowViewState.IdRef="Sequence_8">
+          <Throw DisplayName="Require distinct history and reports buckets" Exception="[New ArgumentException(&quot;ReportsBucketName must differ from HistoryBucketName; JSON history and Excel reports require separate buckets.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_5" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[String.Equals(DirectCast(in_Config(&quot;ReportingQueueName&quot;),String),DirectCast(in_Config(&quot;OrchestratorQueueName&quot;),String),StringComparison.OrdinalIgnoreCase) AndAlso String.Equals(DirectCast(in_Config(&quot;ReportingQueueFolder&quot;),String),DirectCast(in_Config(&quot;OrchestratorQueueFolder&quot;),String),StringComparison.OrdinalIgnoreCase)]" DisplayName="Protect the patient queue" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Then>
+        <Sequence DisplayName="Reject patient queue as reporting queue" sap2010:WorkflowViewState.IdRef="Sequence_4">
+          <Throw DisplayName="Require a separate reporting queue" Exception="[New ArgumentException(&quot;Reporting queue must differ from the patient queue.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[Not Regex.IsMatch(DirectCast(in_Config(&quot;HistoryPrefix&quot;),String),&quot;\A[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\z&quot;) OrElse Not in_Config.ContainsKey(&quot;MaxHistoryEvents&quot;) OrElse Not (TypeOf in_Config(&quot;MaxHistoryEvents&quot;) Is Integer OrElse TypeOf in_Config(&quot;MaxHistoryEvents&quot;) Is Long) OrElse CInt(in_Config(&quot;MaxHistoryEvents&quot;))&lt;1 OrElse Not in_Config.ContainsKey(&quot;MaxReportingItemsPerRun&quot;) OrElse Not (TypeOf in_Config(&quot;MaxReportingItemsPerRun&quot;) Is Integer OrElse TypeOf in_Config(&quot;MaxReportingItemsPerRun&quot;) Is Long) OrElse CInt(in_Config(&quot;MaxReportingItemsPerRun&quot;))&lt;1]" DisplayName="Require safe storage prefix and bounded queue drain" sap2010:WorkflowViewState.IdRef="If_3">
+      <If.Then>
+        <Sequence DisplayName="Reject unsafe or unbounded reporting settings" sap2010:WorkflowViewState.IdRef="Sequence_5">
+          <Throw DisplayName="Invalid reporting limits or storage prefix" Exception="[New ArgumentException(&quot;Invalid HistoryPrefix or reporting limits.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_3" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <Assign DisplayName="Resolve configured reporting timezone" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="s:TimeZoneInfo">[zone]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="s:TimeZoneInfo">[TimeZoneInfo.FindSystemTimeZoneById(DirectCast(in_Config("ReportingTimeZoneId"),String))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <If Condition="[Not DateTime.TryParseExact(in_Date,&quot;yyyy-MM-dd&quot;,CultureInfo.InvariantCulture,DateTimeStyles.None,reportDate)]" DisplayName="Require explicit calendar report date" sap2010:WorkflowViewState.IdRef="If_4">
+      <If.Then>
+        <Sequence DisplayName="Reject invalid report date" sap2010:WorkflowViewState.IdRef="Sequence_6">
+          <Throw DisplayName="Invalid daily report date" Exception="[New ArgumentException(&quot;ReportDate must be yyyy-MM-dd.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_4" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <Sequence xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" DisplayName="Assign validated date explicitly after parse check" sap2010:WorkflowViewState.IdRef="Sequence_7">
+      <Assign DisplayName="Persist parsed calendar date as a workflow assignment" sap2010:WorkflowViewState.IdRef="Assign_7">
+        <Assign.To>
+          <OutArgument x:TypeArguments="s:DateTime">[reportDate]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="s:DateTime">[DateTime.ParseExact(in_Date,"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None)]</InArgument>
+        </Assign.Value>
+      </Assign>
+    </Sequence>
+    <Assign DisplayName="Set inclusive UTC start from reporting timezone" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[in_Config("_PeriodStartUtc")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(reportDate,DateTimeKind.Unspecified),zone)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Set exclusive UTC end including daylight-saving rules" sap2010:WorkflowViewState.IdRef="Assign_3">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[in_Config("_PeriodEndUtc")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(reportDate.AddDays(1),DateTimeKind.Unspecified),zone)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Set readable UTC start" sap2010:WorkflowViewState.IdRef="Assign_4">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[in_Config("ReportingPeriodStartUtc")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[CDate(in_Config("_PeriodStartUtc")).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'",CultureInfo.InvariantCulture)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Set readable UTC end" sap2010:WorkflowViewState.IdRef="Assign_5">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[in_Config("ReportingPeriodEndUtc")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[CDate(in_Config("_PeriodEndUtc")).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'",CultureInfo.InvariantCulture)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Retain daily calendar key" sap2010:WorkflowViewState.IdRef="Assign_6">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[in_Config("_ReportDate")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[in_Date]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Log helper end" Level="Trace" Message="End SetDailyReportingContext: Success" sap2010:WorkflowViewState.IdRef="LogMessage_2" />
+  </Sequence>
+</Activity>

@@ -1,0 +1,360 @@
+[
+  {
+    "Id": 1,
+    "Reference": "R1",
+    "Status": "Successful",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": "2026-11-03T12:00:00Z",
+    "EndProcessing": "2026-11-03T12:00:00Z",
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P1\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": "{\"DynamicProperties\":{\"Outcome\":\"NoInsuranceChange\",\"ProposedLastEvent\":\"DEMO - NoInsuranceChange\",\"ManualReviewRequired\":false,\"IsSimulated\":true,\"StatusApplied\":false,\"ComparisonRule\":\"ExactBinPcnPayer\",\"EligibilityStatus\":\"Accepted\"}}",
+    "ProcessingExceptionType": null,
+    "ProcessingException": null
+  },
+  {
+    "Id": 2,
+    "Reference": "R2",
+    "Status": "Successful",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": "2026-11-03T12:00:00Z",
+    "EndProcessing": "2026-11-03T12:00:00Z",
+    "OutputData": {
+      "Outcome": "InsuranceChanged",
+      "ProposedLastEvent": "DEMO - InsuranceChanged",
+      "ManualReviewRequired": false,
+      "IsSimulated": true,
+      "StatusApplied": false,
+      "ComparisonRule": "ExactBinPcnPayer",
+      "EligibilityStatus": "Accepted"
+    },
+    "ProcessingExceptionType": null,
+    "ProcessingException": null,
+    "SpecificContent": {
+      "PatientIdentifier": "P2",
+      "PatientIdentifierField": "SyntheticPatientId",
+      "VerificationCycle": "2026-11",
+      "SourceMode": "MockCSV",
+      "SourceQueue": "SyntheticSource",
+      "LastEventType": "Re-verification",
+      "LastEventDate": "2026-10-28",
+      "OnFileBIN": "001234",
+      "OnFilePCN": "00PCN",
+      "OnFilePayerName": "Synthetic Payer",
+      "OnFileMemberId": "0000123"
+    }
+  },
+  {
+    "Id": 3,
+    "Reference": "R3",
+    "Status": "Successful",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": "2026-11-03T12:00:00Z",
+    "EndProcessing": "2026-11-03T12:00:00Z",
+    "SpecificData": {
+      "DynamicProperties": {
+        "PatientIdentifier": "P3",
+        "PatientIdentifierField": "SyntheticPatientId",
+        "VerificationCycle": "2026-11",
+        "SourceMode": "MockCSV",
+        "SourceQueue": "SyntheticSource",
+        "LastEventType": "Re-verification",
+        "LastEventDate": "2026-10-28",
+        "OnFileBIN": "001234",
+        "OnFilePCN": "00PCN",
+        "OnFilePayerName": "Synthetic Payer",
+        "OnFileMemberId": "0000123"
+      }
+    },
+    "OutputData": {
+      "DynamicProperties": {
+        "Outcome": "ManualIntervention",
+        "ProposedLastEvent": "DEMO - ManualIntervention",
+        "ManualReviewRequired": true,
+        "IsSimulated": true,
+        "StatusApplied": false,
+        "ComparisonRule": "ExactBinPcnPayer",
+        "EligibilityStatus": "Rejected"
+      }
+    },
+    "ProcessingExceptionType": null,
+    "ProcessingException": null
+  },
+  {
+    "Id": 4,
+    "Reference": "R4",
+    "Status": "Failed",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": "2026-11-03T12:00:00Z",
+    "EndProcessing": "2026-11-03T12:00:00Z",
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": null,
+    "ProcessingExceptionType": "BusinessException",
+    "ProcessingException": {
+      "Type": "BusinessException",
+      "Reason": "=HYPERLINK(\"https://example.invalid\",\"synthetic\")",
+      "Details": "Synthetic exception details only"
+    }
+  },
+  {
+    "Id": 5,
+    "Reference": "R5",
+    "Status": "Retried",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": "2026-10-31T23:59:59Z",
+    "EndProcessing": "2026-10-31T23:59:59Z",
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P4\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": null,
+    "ProcessingExceptionType": "ApplicationException",
+    "ProcessingException": {
+      "Type": "ApplicationException",
+      "Reason": "Synthetic exception reason",
+      "Details": "Synthetic exception details only"
+    }
+  },
+  {
+    "Id": 6,
+    "Reference": "R5",
+    "Status": "Failed",
+    "RetryNumber": 1,
+    "AncestorId": 5,
+    "CreationTime": "2026-11-03T12:00:00Z",
+    "EndProcessing": "2026-11-03T12:00:00Z",
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P4\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": null,
+    "ProcessingExceptionType": "ApplicationException",
+    "ProcessingException": {
+      "Type": "ApplicationException",
+      "Reason": "Synthetic exception reason",
+      "Details": "Synthetic exception details only"
+    }
+  },
+  {
+    "Id": 7,
+    "Reference": "R6",
+    "Status": "Retried",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": "2026-11-03T12:00:00Z",
+    "EndProcessing": "2026-11-03T12:00:00Z",
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P5\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": null,
+    "ProcessingExceptionType": "ApplicationException",
+    "ProcessingException": {
+      "Type": "ApplicationException",
+      "Reason": "Synthetic exception reason",
+      "Details": "Synthetic exception details only"
+    }
+  },
+  {
+    "Id": 8,
+    "Reference": "R6",
+    "Status": "Successful",
+    "RetryNumber": 1,
+    "AncestorId": 7,
+    "CreationTime": "2026-11-03T12:00:00Z",
+    "EndProcessing": "2026-11-03T12:00:00Z",
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P5\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": "{\"DynamicProperties\":{\"Outcome\":\"NoInsuranceChange\",\"ProposedLastEvent\":\"DEMO - NoInsuranceChange\",\"ManualReviewRequired\":false,\"IsSimulated\":true,\"StatusApplied\":false,\"ComparisonRule\":\"ExactBinPcnPayer\",\"EligibilityStatus\":\"Accepted\"}}",
+    "ProcessingExceptionType": null,
+    "ProcessingException": null
+  },
+  {
+    "Id": 9,
+    "Reference": "R7",
+    "Status": "Retried",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": "2026-11-03T12:00:00Z",
+    "EndProcessing": "2026-11-03T12:00:00Z",
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P6\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": null,
+    "ProcessingExceptionType": "ApplicationException",
+    "ProcessingException": {
+      "Type": "ApplicationException",
+      "Reason": "Synthetic exception reason",
+      "Details": "Synthetic exception details only"
+    }
+  },
+  {
+    "Id": 10,
+    "Reference": "R7",
+    "Status": "New",
+    "RetryNumber": 1,
+    "AncestorId": 9,
+    "CreationTime": "2026-11-03T12:00:00Z",
+    "EndProcessing": null,
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P6\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": null,
+    "ProcessingExceptionType": null,
+    "ProcessingException": null
+  },
+  {
+    "Id": 11,
+    "Reference": "R8",
+    "Status": "Successful",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": "2026-11-03T12:00:00Z",
+    "EndProcessing": "2026-11-03T12:00:00Z",
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P7\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": "{malformed",
+    "ProcessingExceptionType": null,
+    "ProcessingException": null
+  },
+  {
+    "Id": 12,
+    "Reference": "R9",
+    "Status": "Successful",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": "2026-11-03T12:00:00Z",
+    "EndProcessing": "2026-11-03T12:00:00Z",
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P8\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": null,
+    "ProcessingExceptionType": null,
+    "ProcessingException": null
+  },
+  {
+    "Id": 13,
+    "Reference": "R10",
+    "Status": "Successful",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": "2026-11-03T12:00:00Z",
+    "EndProcessing": "2026-11-03T12:00:00Z",
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P1\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11-second-request\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": "{\"DynamicProperties\":{\"Outcome\":\"NoInsuranceChange\",\"ProposedLastEvent\":\"DEMO - NoInsuranceChange\",\"ManualReviewRequired\":false,\"IsSimulated\":true,\"StatusApplied\":false,\"ComparisonRule\":\"ExactBinPcnPayer\",\"EligibilityStatus\":\"Accepted\"}}",
+    "ProcessingExceptionType": null,
+    "ProcessingException": null
+  },
+  {
+    "Id": 14,
+    "Reference": "Before",
+    "Status": "Successful",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": "2026-10-31T23:59:59Z",
+    "EndProcessing": "2026-10-31T23:59:59Z",
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P9\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": "{\"DynamicProperties\":{\"Outcome\":\"NoInsuranceChange\",\"ProposedLastEvent\":\"DEMO - NoInsuranceChange\",\"ManualReviewRequired\":false,\"IsSimulated\":true,\"StatusApplied\":false,\"ComparisonRule\":\"ExactBinPcnPayer\",\"EligibilityStatus\":\"Accepted\"}}",
+    "ProcessingExceptionType": null,
+    "ProcessingException": null
+  },
+  {
+    "Id": 15,
+    "Reference": "AtEnd",
+    "Status": "Successful",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": "2026-12-01T00:00:00Z",
+    "EndProcessing": "2026-12-01T00:00:00Z",
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P9\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": "{\"DynamicProperties\":{\"Outcome\":\"NoInsuranceChange\",\"ProposedLastEvent\":\"DEMO - NoInsuranceChange\",\"ManualReviewRequired\":false,\"IsSimulated\":true,\"StatusApplied\":false,\"ComparisonRule\":\"ExactBinPcnPayer\",\"EligibilityStatus\":\"Accepted\"}}",
+    "ProcessingExceptionType": null,
+    "ProcessingException": null
+  },
+  {
+    "Id": 16,
+    "Reference": "AtStart",
+    "Status": "Successful",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": "2026-11-01T00:00:00Z",
+    "EndProcessing": "2026-11-01T00:00:00Z",
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P10\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": "{\"DynamicProperties\":{\"Outcome\":\"InsuranceChanged\",\"ProposedLastEvent\":\"DEMO - InsuranceChanged\",\"ManualReviewRequired\":false,\"IsSimulated\":true,\"StatusApplied\":false,\"ComparisonRule\":\"ExactBinPcnPayer\",\"EligibilityStatus\":\"Accepted\"}}",
+    "ProcessingExceptionType": null,
+    "ProcessingException": null
+  },
+  {
+    "Id": 17,
+    "Reference": null,
+    "Status": "Retried",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": "2026-11-03T12:00:00Z",
+    "EndProcessing": "2026-11-03T12:00:00Z",
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P11\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": null,
+    "ProcessingExceptionType": "ApplicationException",
+    "ProcessingException": {
+      "Type": "ApplicationException",
+      "Reason": "Synthetic exception reason",
+      "Details": "Synthetic exception details only"
+    }
+  },
+  {
+    "Id": 18,
+    "Reference": null,
+    "Status": "Failed",
+    "RetryNumber": 1,
+    "AncestorId": 17,
+    "CreationTime": "2026-11-03T12:00:00Z",
+    "EndProcessing": "2026-11-03T12:00:00Z",
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P11\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": null,
+    "ProcessingExceptionType": "ApplicationException",
+    "ProcessingException": {
+      "Type": "ApplicationException",
+      "Reason": "Synthetic exception reason",
+      "Details": "Synthetic exception details only"
+    }
+  },
+  {
+    "Id": 19,
+    "Reference": "Undated",
+    "Status": "Successful",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": null,
+    "EndProcessing": null,
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P12\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": null,
+    "ProcessingExceptionType": null,
+    "ProcessingException": null
+  },
+  {
+    "Id": 20,
+    "Reference": "Deleted",
+    "Status": "Deleted",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": "2026-11-03T12:00:00Z",
+    "EndProcessing": null,
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P13\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": null,
+    "ProcessingExceptionType": null,
+    "ProcessingException": null
+  },
+  {
+    "Id": 21,
+    "Reference": "Abandoned",
+    "Status": "Abandoned",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": "2026-11-03T12:00:00Z",
+    "EndProcessing": null,
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P14\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": null,
+    "ProcessingExceptionType": null,
+    "ProcessingException": null
+  },
+  {
+    "Id": 22,
+    "Reference": "InProgress",
+    "Status": "InProgress",
+    "RetryNumber": 0,
+    "AncestorId": null,
+    "CreationTime": "2026-11-01T02:00:00+02:00",
+    "EndProcessing": null,
+    "SpecificData": "{\"DynamicProperties\":{\"PatientIdentifier\":\"P15\",\"PatientIdentifierField\":\"SyntheticPatientId\",\"VerificationCycle\":\"2026-11\",\"SourceMode\":\"MockCSV\",\"SourceQueue\":\"SyntheticSource\",\"LastEventType\":\"Re-verification\",\"LastEventDate\":\"2026-10-28\",\"OnFileBIN\":\"001234\",\"OnFilePCN\":\"00PCN\",\"OnFilePayerName\":\"Synthetic Payer\",\"OnFileMemberId\":\"0000123\"}}",
+    "OutputData": null,
+    "ProcessingExceptionType": null,
+    "ProcessingException": null
+  }
+]

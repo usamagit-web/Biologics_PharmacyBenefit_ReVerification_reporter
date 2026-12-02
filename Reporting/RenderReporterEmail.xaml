@@ -1,0 +1,201 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="RenderReporterEmail" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_Exception" Type="InArgument(s:Exception)" />
+    <x:Property Name="out_Subject" Type="OutArgument(x:String)" />
+    <x:Property Name="out_Html" Type="OutArgument(x:String)" />
+    <x:Property Name="out_Attachments" Type="OutArgument(s:String[])" />
+    <x:Property Name="out_Recipients" Type="OutArgument(s:String[])" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Net</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Net.Primitives</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Render configured Reporter HTML and attachment policy" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="eventName" />
+      <Variable x:TypeArguments="x:String" Name="reportPath" />
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:String)" Name="values" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log email rendering start" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Trace" Message="[&quot;Rendering Reporter notification.&quot;]" />
+    <Assign DisplayName="Choose success or failure template" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[eventName]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[If(in_Exception Is Nothing,"Success","Failure")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Default to no attachments" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="s:String[]">[out_Attachments]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="s:String[]">[New String(){}]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <If Condition="[in_Exception Is Nothing]" DisplayName="Attach verified report on success only" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Require the current run verified workbook" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <If Condition="[Not in_Config.ContainsKey(&quot;_ReportPath&quot;) OrElse Not in_Config.ContainsKey(&quot;_VerifiedReportPath&quot;)]" DisplayName="Require writer completion provenance" sap2010:WorkflowViewState.IdRef="If_2">
+            <If.Then>
+              <Sequence DisplayName="Reject report without verification" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                <Throw DisplayName="Reject unverified success attachment" Exception="[New InvalidOperationException(&quot;Success email requires the verified report produced by this run.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+              </Sequence>
+            </If.Then>
+          </If>
+          <Assign DisplayName="Resolve final report attachment" sap2010:WorkflowViewState.IdRef="Assign_3">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[reportPath]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[Path.GetFullPath(CStr(in_Config("_ReportPath")))]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <If Condition="[Not String.Equals(reportPath,CStr(in_Config(&quot;_VerifiedReportPath&quot;)),StringComparison.OrdinalIgnoreCase) OrElse Not String.Equals(Path.GetExtension(reportPath),&quot;.xlsx&quot;,StringComparison.OrdinalIgnoreCase) OrElse reportPath.EndsWith(&quot;.partial.xlsx&quot;,StringComparison.OrdinalIgnoreCase) OrElse Not File.Exists(reportPath) OrElse New FileInfo(reportPath).Length=0]" DisplayName="Require existing promoted XLSX" sap2010:WorkflowViewState.IdRef="If_3">
+            <If.Then>
+              <Sequence DisplayName="Reject missing partial or mismatched attachment" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                <Throw DisplayName="Reject invalid report attachment" Exception="[New InvalidOperationException(&quot;Verified Reporter attachment is missing, empty or mismatched.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+              </Sequence>
+            </If.Then>
+          </If>
+          <Assign DisplayName="Attach exactly the verified report" sap2010:WorkflowViewState.IdRef="Assign_4">
+            <Assign.To>
+              <OutArgument x:TypeArguments="s:String[]">[out_Attachments]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="s:String[]">[New String(){reportPath}]</InArgument>
+            </Assign.Value>
+          </Assign>
+        </Sequence>
+      </If.Then>
+    </If>
+    <Assign DisplayName="Prepare email placeholder values" sap2010:WorkflowViewState.IdRef="Assign_5">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[values]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[New Dictionary(Of String,String) From {{"{BrandName}",CStr(in_Config("BrandName"))},{"{RunId}",CStr(in_Config("_RunId"))},{"{PeriodStartUtc}",CStr(in_Config("ReportingPeriodStartUtc"))},{"{PeriodEndUtc}",CStr(in_Config("ReportingPeriodEndUtc"))},{"{QueueName}",If(in_Config.ContainsKey("ReportingQueueName"),CStr(in_Config("ReportingQueueName")),CStr(in_Config("OrchestratorQueueName")))},{"{Folder}",If(in_Config.ContainsKey("ReportingQueueFolder"),CStr(in_Config("ReportingQueueFolder")),CStr(in_Config("OrchestratorQueueFolder")))},{"{ReportFileName}",If(in_Exception Is Nothing,Path.GetFileName(reportPath),String.Empty)},{"{ErrorType}",If(in_Exception Is Nothing,String.Empty,in_Exception.GetType().Name)}}]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Sequence xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" DisplayName="Add reconciled daily summary placeholders" sap2010:WorkflowViewState.IdRef="Sequence_5">
+      <ui:ForEach x:TypeArguments="x:String" Values="[New String(){&quot;VerificationRequests&quot;,&quot;UniquePatients&quot;,&quot;NoInsuranceChange&quot;,&quot;InsuranceChanged&quot;,&quot;ManualIntervention&quot;,&quot;BusinessException&quot;,&quot;SystemException&quot;,&quot;SimulatedRequests&quot;,&quot;StatusAppliedRequests&quot;,&quot;SuccessRate&quot;,&quot;FailureRate&quot;,&quot;ActionRequired&quot;}]" DisplayName="Add daily KPI values" sap2010:WorkflowViewState.IdRef="ForEach`1_1">
+        <ui:ForEach.Body>
+          <ActivityAction x:TypeArguments="x:String">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="x:String" Name="metric" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Read prepared numeric metric text" sap2010:WorkflowViewState.IdRef="Sequence_6">
+              <Assign DisplayName="Add trusted metric string to replacement map" sap2010:WorkflowViewState.IdRef="Assign_9">
+                <Assign.To>
+                  <OutArgument x:TypeArguments="x:String">[values("{" &amp; metric &amp; "}")]</OutArgument>
+                </Assign.To>
+                <Assign.Value>
+                  <InArgument x:TypeArguments="x:String">[If(in_Config.ContainsKey("_Kpi" &amp; metric),CStr(in_Config("_Kpi" &amp; metric)),"0")]</InArgument>
+                </Assign.Value>
+              </Assign>
+            </Sequence>
+          </ActivityAction>
+        </ui:ForEach.Body>
+      </ui:ForEach>
+      <ui:ForEach x:TypeArguments="x:String" Values="[New String(){&quot;ReportDate&quot;,&quot;FailedStage&quot;,&quot;DailyReportBucketKey&quot;,&quot;RejectedReportingEvents&quot;}]" DisplayName="Add safe runtime context placeholders" sap2010:WorkflowViewState.IdRef="ForEach`1_2">
+        <ui:ForEach.Body>
+          <ActivityAction x:TypeArguments="x:String">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="x:String" Name="contextKey" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Read runtime context value" sap2010:WorkflowViewState.IdRef="Sequence_7">
+              <Assign DisplayName="Add safe context to replacement map" sap2010:WorkflowViewState.IdRef="Assign_10">
+                <Assign.To>
+                  <OutArgument x:TypeArguments="x:String">[values("{" &amp; contextKey &amp; "}")]</OutArgument>
+                </Assign.To>
+                <Assign.Value>
+                  <InArgument x:TypeArguments="x:String">[If(in_Config.ContainsKey("_" &amp; contextKey),CStr(in_Config("_" &amp; contextKey)),String.Empty)]</InArgument>
+                </Assign.Value>
+              </Assign>
+            </Sequence>
+          </ActivityAction>
+        </ui:ForEach.Body>
+      </ui:ForEach>
+      <Assign DisplayName="Add explicit configured timezone label" sap2010:WorkflowViewState.IdRef="Assign_11">
+        <Assign.To>
+          <OutArgument x:TypeArguments="x:String">[values("{ReportingTimeZoneId}")]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="x:String">[If(in_Config.ContainsKey("ReportingTimeZoneId"),CStr(in_Config("ReportingTimeZoneId")),"UTC")]</InArgument>
+        </Assign.Value>
+      </Assign>
+      <Assign DisplayName="Add queue-drain completeness note" sap2010:WorkflowViewState.IdRef="Assign_12">
+        <Assign.To>
+          <OutArgument x:TypeArguments="x:String">[values("{QueueDrainStatus}")]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="x:String">[If(in_Config.ContainsKey("_QueueDrainLimited") AndAlso CBool(in_Config("_QueueDrainLimited")),"Run limit reached: more reporting events may remain in the queue.","Reporting queue checked for this run.")]</InArgument>
+        </Assign.Value>
+      </Assign>
+      <Assign DisplayName="Retain pre-encoded follow-up fragment from report calculations only" sap2010:WorkflowViewState.IdRef="Assign_13">
+        <Assign.To>
+          <OutArgument x:TypeArguments="x:String">[values("{FollowUpHtml}")]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="x:String">[If(in_Config.ContainsKey("_FollowUpHtml"),CStr(in_Config("_FollowUpHtml")),String.Empty)]</InArgument>
+        </Assign.Value>
+      </Assign>
+    </Sequence>
+    <Assign DisplayName="Render HTML with encoded values in one pass" sap2010:WorkflowViewState.IdRef="Assign_6">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[out_Html]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[Regex.Replace(CStr(in_Config("Email" &amp; eventName &amp; "Html")),"\{[A-Za-z][A-Za-z0-9]*\}",Function(m As Match) If(m.Value="{FollowUpHtml}",values(m.Value),WebUtility.HtmlEncode(values(m.Value))))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Render subject with sanitized values in one pass" sap2010:WorkflowViewState.IdRef="Assign_7">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[out_Subject]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[Regex.Replace(CStr(in_Config("Email" &amp; eventName &amp; "Subject")),"\{[A-Za-z][A-Za-z0-9]*\}",Function(m As Match) values(m.Value).Replace(Convert.ToChar(13).ToString()," ").Replace(Convert.ToChar(10).ToString()," "))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Read event recipients" sap2010:WorkflowViewState.IdRef="Assign_8">
+      <Assign.To>
+        <OutArgument x:TypeArguments="s:String[]">[out_Recipients]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="s:String[]">[CStr(in_Config("Email" &amp; eventName &amp; "Recipients")).Split(New Char(){";"c,","c},StringSplitOptions.RemoveEmptyEntries).Select(Function(a) a.Trim()).ToArray()]</InArgument>
+      </Assign.Value>
+    </Assign>
+  </Sequence>
+</Activity>

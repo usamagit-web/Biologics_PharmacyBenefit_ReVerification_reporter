@@ -1,0 +1,17 @@
+
+.local/
+.agents/
+.claude/
+.codex/
+.copilot/
+CLAUDE.md
+AGENTS.md
+**/CLAUDE.md
+**/AGENTS.md
+Data/Output/**
+!Data/Output/placeholder.txt
+Exceptions_Screenshots/**
+!Exceptions_Screenshots/placeholder.txt
+*.nupkg
+*.zip
+*.log

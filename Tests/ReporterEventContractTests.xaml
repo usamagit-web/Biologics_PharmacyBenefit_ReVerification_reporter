@@ -1,0 +1,167 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="ReporterEventContractTests" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:uta="clr-namespace:UiPath.Testing.Activities;assembly=UiPath.Testing.Activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Newtonsoft.Json</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Testing.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Offline terminal reporting event contract tests" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="fixtureText" />
+      <Variable x:TypeArguments="njl:JArray" Name="cases" />
+      <Variable x:TypeArguments="njl:JObject" Name="inputEvent" />
+      <Variable x:TypeArguments="njl:JArray" Name="inputEvents" />
+      <Variable x:TypeArguments="njl:JObject" Name="eventBefore" />
+      <Variable x:TypeArguments="njl:JArray" Name="eventsBefore" />
+      <Variable x:TypeArguments="njl:JArray" Name="resultEvents" />
+      <Variable x:TypeArguments="x:Boolean" Name="wasAdded" />
+      <Variable x:TypeArguments="x:String" Name="actualError" />
+      <Variable x:TypeArguments="x:Int32" Default="0" Name="passed" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:ReadTextFile File="{x:Null}" Content="[fixtureText]" DisplayName="Read local synthetic event cases only" FileName="Tests/Fixtures/ReportingEvents/Cases.json" sap2010:WorkflowViewState.IdRef="ReadTextFile_1" />
+    <Assign DisplayName="Parse fixture without coercing UTC strings to dates" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="njl:JArray">[cases]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="njl:JArray">[JsonConvert.DeserializeObject(Of JArray)(fixtureText,New JsonSerializerSettings With {.DateParseHandling=DateParseHandling.None})]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Require complete fixture suite" Expression="[cases.Count=33]" sap2010:WorkflowViewState.IdRef="VerifyExpression_1" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+    <ui:ForEach x:TypeArguments="njl:JToken" CurrentIndex="{x:Null}" DisplayName="Exercise actual event workflows for every scenario" sap2010:WorkflowViewState.IdRef="ForEach_1" Values="[cases]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="njl:JToken">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="njl:JToken" Name="testCase" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Arrange act and verify event scenario" sap2010:WorkflowViewState.IdRef="Sequence_2">
+            <Assign DisplayName="Use independent synthetic event" sap2010:WorkflowViewState.IdRef="Assign_2">
+              <Assign.To>
+                <OutArgument x:TypeArguments="njl:JObject">[inputEvent]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="njl:JObject">[DirectCast(testCase("Event").DeepClone(),JObject)]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <Assign DisplayName="Use independent synthetic ledger" sap2010:WorkflowViewState.IdRef="Assign_3">
+              <Assign.To>
+                <OutArgument x:TypeArguments="njl:JArray">[inputEvents]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="njl:JArray">[DirectCast(testCase("Events").DeepClone(),JArray)]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <Assign DisplayName="Snapshot source event before invocation" sap2010:WorkflowViewState.IdRef="Assign_4">
+              <Assign.To>
+                <OutArgument x:TypeArguments="njl:JObject">[eventBefore]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="njl:JObject">[DirectCast(inputEvent.DeepClone(),JObject)]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <Assign DisplayName="Snapshot source ledger before invocation" sap2010:WorkflowViewState.IdRef="Assign_5">
+              <Assign.To>
+                <OutArgument x:TypeArguments="njl:JArray">[eventsBefore]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="njl:JArray">[DirectCast(inputEvents.DeepClone(),JArray)]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <Assign DisplayName="Clear previous error" sap2010:WorkflowViewState.IdRef="Assign_6">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:String">[actualError]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <TryCatch DisplayName="Capture expected validation and ledger conflicts" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+              <TryCatch.Try>
+                <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Invoke actual event merge and validation" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Reporting/Events/MergeReportingEventLedger.xaml">
+                  <ui:InvokeWorkflowFile.Arguments>
+                    <InArgument x:TypeArguments="njl:JArray" x:Key="in_Events">[inputEvents]</InArgument>
+                    <InArgument x:TypeArguments="njl:JObject" x:Key="in_Event">[inputEvent]</InArgument>
+                    <OutArgument x:TypeArguments="njl:JArray" x:Key="out_Events">[resultEvents]</OutArgument>
+                    <OutArgument x:TypeArguments="x:Boolean" x:Key="out_WasAdded">[wasAdded]</OutArgument>
+                  </ui:InvokeWorkflowFile.Arguments>
+                </ui:InvokeWorkflowFile>
+              </TryCatch.Try>
+              <TryCatch.Catches>
+                <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch_1">
+                  <ActivityAction x:TypeArguments="s:Exception">
+                    <ActivityAction.Argument>
+                      <DelegateInArgument x:TypeArguments="s:Exception" Name="observedException" />
+                    </ActivityAction.Argument>
+                    <Assign DisplayName="Capture actual exception classification" sap2010:WorkflowViewState.IdRef="Assign_7">
+                      <Assign.To>
+                        <OutArgument x:TypeArguments="x:String">[actualError]</OutArgument>
+                      </Assign.To>
+                      <Assign.Value>
+                        <InArgument x:TypeArguments="x:String">[observedException.GetType().Name]</InArgument>
+                      </Assign.Value>
+                    </Assign>
+                  </ActivityAction>
+                </Catch>
+              </TryCatch.Catches>
+            </TryCatch>
+            <uta:VerifyExpression KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" AlternativeVerificationTitle="[CStr(testCase(&quot;Name&quot;))]" ContinueOnFailure="False" DisplayName="Assert exact expected exception classification" Expression="[actualError=CStr(testCase(&quot;ExpectedError&quot;))]" sap2010:WorkflowViewState.IdRef="VerifyExpression_2" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+            <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Assert caller inputs unchanged after success or failure" Expression="[JToken.DeepEquals(inputEvent,eventBefore) AndAlso JToken.DeepEquals(inputEvents,eventsBefore)]" sap2010:WorkflowViewState.IdRef="VerifyExpression_3" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+            <If Condition="[String.IsNullOrEmpty(actualError)]" DisplayName="Verify successful merge output only after successful return" sap2010:WorkflowViewState.IdRef="If_1">
+              <If.Then>
+                <Sequence DisplayName="Check idempotent count and independent returned objects" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                  <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Assert addition flag and unique event count" Expression="[wasAdded=CBool(testCase(&quot;ExpectedAdded&quot;)) AndAlso resultEvents.Count=CInt(testCase(&quot;ExpectedCount&quot;))]" sap2010:WorkflowViewState.IdRef="VerifyExpression_4" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+                  <Assign DisplayName="Mutate returned data to detect shared source references" sap2010:WorkflowViewState.IdRef="Assign_8">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="njl:JToken">[resultEvents(0)("Data")("PatientIdentifier")]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="njl:JToken">[New JValue("CHANGED-OUTPUT-ONLY")]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <uta:VerifyExpression AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="False" DisplayName="Assert output mutations cannot alter caller event or history" Expression="[JToken.DeepEquals(inputEvent,eventBefore) AndAlso JToken.DeepEquals(inputEvents,eventsBefore)]" sap2010:WorkflowViewState.IdRef="VerifyExpression_5" TakeScreenshotInCaseOfFailingAssertion="False" TakeScreenshotInCaseOfSucceedingAssertion="False" />
+                </Sequence>
+              </If.Then>
+            </If>
+            <Assign DisplayName="Count fully verified scenario" sap2010:WorkflowViewState.IdRef="Assign_9">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:Int32">[passed]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:Int32">[passed+1]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <ui:LogMessage DisplayName="Log synthetic scenario result" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;PASS: &quot; &amp; CStr(testCase(&quot;Name&quot;))]" />
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <ui:LogMessage DisplayName="Log offline event contract test summary" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Info" Message="[&quot;Reporting event tests passed: scenarios=&quot; &amp; passed.ToString() &amp; &quot;; remote operations=0; emails sent=0.&quot;]" />
+  </Sequence>
+</Activity>

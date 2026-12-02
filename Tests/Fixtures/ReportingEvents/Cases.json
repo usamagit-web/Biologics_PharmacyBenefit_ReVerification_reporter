@@ -1,0 +1,1112 @@
+[
+  {
+    "Name": "Accept NoInsuranceChange",
+    "Events": [],
+    "ExpectedCount": 1,
+    "ExpectedAdded": true,
+    "ExpectedError": "",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Accept InsuranceChanged",
+    "Events": [],
+    "ExpectedCount": 1,
+    "ExpectedAdded": true,
+    "ExpectedError": "",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "InsuranceChanged",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Accept ManualIntervention",
+    "Events": [],
+    "ExpectedCount": 1,
+    "ExpectedAdded": true,
+    "ExpectedError": "",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "ManualIntervention",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Accept BusinessException",
+    "Events": [],
+    "ExpectedCount": 1,
+    "ExpectedAdded": true,
+    "ExpectedError": "",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "BusinessException",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "Demo validation",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "DemoException",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Accept SystemException",
+    "Events": [],
+    "ExpectedCount": 1,
+    "ExpectedAdded": true,
+    "ExpectedError": "",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "SystemException",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 1,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "Demo validation",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "DemoException",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Accept Dispatcher BusinessException without patient identity",
+    "Events": [],
+    "ExpectedCount": 1,
+    "ExpectedAdded": true,
+    "ExpectedError": "",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "BusinessException",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 1,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "Load patient input",
+        "PatientIdentifier": "",
+        "ExceptionType": "DemoException",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Dispatcher",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Accept Dispatcher SystemException without patient identity",
+    "Events": [],
+    "ExpectedCount": 1,
+    "ExpectedAdded": true,
+    "ExpectedError": "",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "SystemException",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 1,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "Load patient input",
+        "PatientIdentifier": "",
+        "ExceptionType": "DemoException",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Dispatcher",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject MissingId",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject NullId",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": null,
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject NumericReference",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": 123,
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject UnsupportedSchema",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 2,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject UnknownOutcome",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "Dispatched",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject Nonterminal",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": false,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject RetryPending",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "SystemException",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "Demo",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "TimeoutException",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject SimulationApplied",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": true,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject LocalTime",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject InvalidDate",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-02-30T00:00:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject UnsafeId",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": "../unsafe",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject MissingData",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject NullDataField",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": null,
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject MissingFailureStage",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "BusinessException",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "BusinessRuleException",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject DispatcherSuccess",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Dispatcher",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject MissingCompletedIdentity",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject WhitespaceCycle",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": " MOCK-2026 ",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject StringBoolean",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": "true",
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Reject NegativeRetry",
+    "Events": [],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "BusinessRuleException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": -1,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Identical event redelivery",
+    "Events": [
+      {
+        "ReportingEventId": "evt-demo-001",
+        "MaxRetries": 1,
+        "Outcome": "NoInsuranceChange",
+        "IsSimulated": true,
+        "RequestReference": "TEST003-MOCK-2026",
+        "RetryNumber": 0,
+        "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+        "Data": {
+          "ExceptionMessage": "",
+          "FailedStage": "",
+          "PatientIdentifier": "TEST003",
+          "ExceptionType": "",
+          "PatientIdentifierField": "DemoIdentifier"
+        },
+        "SchemaVersion": 1,
+        "VerificationCycle": "MOCK-2026",
+        "SourceProcess": "Performer",
+        "StatusApplied": false,
+        "IsTerminal": true,
+        "SourceAttemptId": "queueitem-demo-1001"
+      }
+    ],
+    "ExpectedCount": 1,
+    "ExpectedAdded": false,
+    "ExpectedError": "",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Changed payload same identity",
+    "Events": [
+      {
+        "ReportingEventId": "evt-demo-001",
+        "MaxRetries": 1,
+        "Outcome": "NoInsuranceChange",
+        "IsSimulated": true,
+        "RequestReference": "TEST003-MOCK-2026",
+        "RetryNumber": 0,
+        "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+        "Data": {
+          "ExceptionMessage": "",
+          "FailedStage": "",
+          "PatientIdentifier": "TEST003",
+          "ExceptionType": "",
+          "PatientIdentifierField": "DemoIdentifier"
+        },
+        "SchemaVersion": 1,
+        "VerificationCycle": "MOCK-2026",
+        "SourceProcess": "Performer",
+        "StatusApplied": false,
+        "IsTerminal": true,
+        "SourceAttemptId": "queueitem-demo-1001"
+      }
+    ],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "InvalidOperationException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "InsuranceChanged",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "New event and verification cycle retained",
+    "Events": [
+      {
+        "ReportingEventId": "evt-demo-001",
+        "MaxRetries": 1,
+        "Outcome": "NoInsuranceChange",
+        "IsSimulated": true,
+        "RequestReference": "TEST003-MOCK-2026",
+        "RetryNumber": 0,
+        "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+        "Data": {
+          "ExceptionMessage": "",
+          "FailedStage": "",
+          "PatientIdentifier": "TEST003",
+          "ExceptionType": "",
+          "PatientIdentifierField": "DemoIdentifier"
+        },
+        "SchemaVersion": 1,
+        "VerificationCycle": "MOCK-2026",
+        "SourceProcess": "Performer",
+        "StatusApplied": false,
+        "IsTerminal": true,
+        "SourceAttemptId": "queueitem-demo-1001"
+      }
+    ],
+    "ExpectedCount": 2,
+    "ExpectedAdded": true,
+    "ExpectedError": "",
+    "Event": {
+      "ReportingEventId": "evt-demo-002",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026-02",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Duplicate identical stored events collapse",
+    "Events": [
+      {
+        "ReportingEventId": "evt-demo-001",
+        "MaxRetries": 1,
+        "Outcome": "NoInsuranceChange",
+        "IsSimulated": true,
+        "RequestReference": "TEST003-MOCK-2026",
+        "RetryNumber": 0,
+        "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+        "Data": {
+          "ExceptionMessage": "",
+          "FailedStage": "",
+          "PatientIdentifier": "TEST003",
+          "ExceptionType": "",
+          "PatientIdentifierField": "DemoIdentifier"
+        },
+        "SchemaVersion": 1,
+        "VerificationCycle": "MOCK-2026",
+        "SourceProcess": "Performer",
+        "StatusApplied": false,
+        "IsTerminal": true,
+        "SourceAttemptId": "queueitem-demo-1001"
+      },
+      {
+        "ReportingEventId": "evt-demo-001",
+        "MaxRetries": 1,
+        "Outcome": "NoInsuranceChange",
+        "IsSimulated": true,
+        "RequestReference": "TEST003-MOCK-2026",
+        "RetryNumber": 0,
+        "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+        "Data": {
+          "ExceptionMessage": "",
+          "FailedStage": "",
+          "PatientIdentifier": "TEST003",
+          "ExceptionType": "",
+          "PatientIdentifierField": "DemoIdentifier"
+        },
+        "SchemaVersion": 1,
+        "VerificationCycle": "MOCK-2026",
+        "SourceProcess": "Performer",
+        "StatusApplied": false,
+        "IsTerminal": true,
+        "SourceAttemptId": "queueitem-demo-1001"
+      }
+    ],
+    "ExpectedCount": 1,
+    "ExpectedAdded": false,
+    "ExpectedError": "",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Conflicting stored event blocks merge",
+    "Events": [
+      {
+        "ReportingEventId": "evt-demo-001",
+        "MaxRetries": 1,
+        "Outcome": "NoInsuranceChange",
+        "IsSimulated": true,
+        "RequestReference": "TEST003-MOCK-2026",
+        "RetryNumber": 0,
+        "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+        "Data": {
+          "ExceptionMessage": "",
+          "FailedStage": "",
+          "PatientIdentifier": "TEST003",
+          "ExceptionType": "",
+          "PatientIdentifierField": "DemoIdentifier"
+        },
+        "SchemaVersion": 1,
+        "VerificationCycle": "MOCK-2026",
+        "SourceProcess": "Performer",
+        "StatusApplied": false,
+        "IsTerminal": true,
+        "SourceAttemptId": "queueitem-demo-1001"
+      },
+      {
+        "ReportingEventId": "evt-demo-001",
+        "MaxRetries": 1,
+        "Outcome": "InsuranceChanged",
+        "IsSimulated": true,
+        "RequestReference": "TEST003-MOCK-2026",
+        "RetryNumber": 0,
+        "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+        "Data": {
+          "ExceptionMessage": "",
+          "FailedStage": "",
+          "PatientIdentifier": "TEST003",
+          "ExceptionType": "",
+          "PatientIdentifierField": "DemoIdentifier"
+        },
+        "SchemaVersion": 1,
+        "VerificationCycle": "MOCK-2026",
+        "SourceProcess": "Performer",
+        "StatusApplied": false,
+        "IsTerminal": true,
+        "SourceAttemptId": "queueitem-demo-1001"
+      }
+    ],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "InvalidOperationException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Corrupt scalar ledger rejected",
+    "Events": [
+      "corrupt"
+    ],
+    "ExpectedCount": 0,
+    "ExpectedAdded": false,
+    "ExpectedError": "InvalidOperationException",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  },
+  {
+    "Name": "Fractional UTC timestamp accepted",
+    "Events": [],
+    "ExpectedCount": 1,
+    "ExpectedAdded": true,
+    "ExpectedError": "",
+    "Event": {
+      "ReportingEventId": "evt-demo-001",
+      "MaxRetries": 1,
+      "Outcome": "NoInsuranceChange",
+      "IsSimulated": true,
+      "RequestReference": "TEST003-MOCK-2026",
+      "RetryNumber": 0,
+      "OutcomeRecordedAtUtc": "2026-11-23T19:30:00.1234567Z",
+      "Data": {
+        "ExceptionMessage": "",
+        "FailedStage": "",
+        "PatientIdentifier": "TEST003",
+        "ExceptionType": "",
+        "PatientIdentifierField": "DemoIdentifier"
+      },
+      "SchemaVersion": 1,
+      "VerificationCycle": "MOCK-2026",
+      "SourceProcess": "Performer",
+      "StatusApplied": false,
+      "IsTerminal": true,
+      "SourceAttemptId": "queueitem-demo-1001"
+    }
+  }
+]

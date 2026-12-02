@@ -1,0 +1,236 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="BuildReportTables" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_Items" Type="InArgument(scg:Dictionary(x:Int64, njl:JObject))" />
+    <x:Property Name="out_dt_Details" Type="OutArgument(sd:DataTable)" />
+    <x:Property Name="out_dt_Summary" Type="OutArgument(sd:DataTable)" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Build retry-aware report tables" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="scg:Dictionary(x:Int64, scg:Dictionary(x:String, x:Object))" Default="[New Dictionary(Of Long,Dictionary(Of String,Object))()]" Name="records" />
+      <Variable x:TypeArguments="scg:Dictionary(x:String, scg:Dictionary(x:String, x:Object))" Default="[New Dictionary(Of String,Dictionary(Of String,Object))(StringComparer.Ordinal)]" Name="latest" />
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:Int32)" Default="[New Dictionary(Of String,Integer)(StringComparer.Ordinal)]" Name="attemptCounts" />
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:Object)" Name="record" />
+      <Variable x:TypeArguments="x:String" Name="requestKey" />
+      <Variable x:TypeArguments="x:Boolean" Name="isInPeriod" />
+      <Variable x:TypeArguments="scg:HashSet(x:String)" Default="[New HashSet(Of String)(StringComparer.Ordinal)]" Name="selectedKeys" />
+      <Variable x:TypeArguments="scg:IEnumerable(sd:DataRow)" Name="countedRows" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log report aggregation start" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Reporter aggregation started.&quot;]" />
+    <Assign DisplayName="Create details table" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="sd:DataTable">[out_dt_Details]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="sd:DataTable">[New DataTable("Details")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Create summary table" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="sd:DataTable">[out_dt_Summary]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="sd:DataTable">[New DataTable("Summary")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Define ordered detail schema" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[&quot;RequestKey,Reference,PatientIdentifier,PatientIdentifierField,VerificationCycle,QueueStatus,BusinessOutcome,ReportCategory,CountedRequest,IsCurrentAttempt,ItemId,AncestorId,RetryNumber,AttemptsObserved,ReportTimestampUtc,CreationTimeUtc,EndProcessingUtc,ExceptionType,ExceptionReason,ExceptionDetails,PayloadIssue,IsSimulated,StatusApplied,ManualReviewRequired,ProposedLastEvent,EligibilityStatus,ComparisonRule,SourceMode,SourceQueue,LastEventType,LastEventDate,OnFileBIN,OnFilePCN,OnFilePayerName,OnFileMemberId,PatientKey&quot;.Split(&quot;,&quot;c)]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="columnName" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Add detail field" sap2010:WorkflowViewState.IdRef="Sequence_2">
+            <ui:AddDataColumn x:TypeArguments="x:Object" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" MaxLength="{x:Null}" Unique="{x:Null}" ColumnName="[columnName]" DataTable="[out_dt_Details]" DisplayName="Add typed-value detail column" sap2010:WorkflowViewState.IdRef="AddDataColumn`1_1" />
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <ui:AddDataColumn x:TypeArguments="x:String" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" Unique="{x:Null}" ColumnName="Metric" DataTable="[out_dt_Summary]" DisplayName="Add summary metric column" sap2010:WorkflowViewState.IdRef="AddDataColumn`1_2" MaxLength="[-1]" />
+    <ui:AddDataColumn x:TypeArguments="x:Int32" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" MaxLength="{x:Null}" Unique="{x:Null}" ColumnName="Count" DataTable="[out_dt_Summary]" DisplayName="Add numeric summary count column" sap2010:WorkflowViewState.IdRef="AddDataColumn`1_3" />
+    <ui:AddDataColumn x:TypeArguments="x:String" AllowDBNull="{x:Null}" AutoIncrement="{x:Null}" Column="{x:Null}" DefaultValue="{x:Null}" Unique="{x:Null}" ColumnName="Definition" DataTable="[out_dt_Summary]" DisplayName="Add summary definition column" sap2010:WorkflowViewState.IdRef="AddDataColumn`1_4" MaxLength="[-1]" />
+    <ui:ForEach x:TypeArguments="njl:JObject" CurrentIndex="{x:Null}" DisplayName="Normalize and correlate all queue attempts" sap2010:WorkflowViewState.IdRef="ForEach`1_2" Values="[in_Items.Values]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="njl:JObject">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="njl:JObject" Name="queueItem" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Build one attempt record" sap2010:WorkflowViewState.IdRef="Sequence_3">
+            <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Normalize actual queue data" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Reporting/NormalizeQueueItem.xaml">
+              <ui:InvokeWorkflowFile.Arguments>
+                <InArgument x:TypeArguments="njl:JObject" x:Key="in_Item">[queueItem]</InArgument>
+                <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="out_Record">[record]</OutArgument>
+              </ui:InvokeWorkflowFile.Arguments>
+            </ui:InvokeWorkflowFile>
+            <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Resolve stable request across retries" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="Reporting/ResolveRequestKey.xaml">
+              <ui:InvokeWorkflowFile.Arguments>
+                <InArgument x:TypeArguments="njl:JObject" x:Key="in_Item">[queueItem]</InArgument>
+                <InArgument x:TypeArguments="scg:Dictionary(x:Int64, njl:JObject)" x:Key="in_Items">[in_Items]</InArgument>
+                <OutArgument x:TypeArguments="x:String" x:Key="out_RequestKey">[requestKey]</OutArgument>
+              </ui:InvokeWorkflowFile.Arguments>
+            </ui:InvokeWorkflowFile>
+            <Assign DisplayName="Attach verification request key" sap2010:WorkflowViewState.IdRef="Assign_3">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:Object">[record("RequestKey")]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:Object">[requestKey]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <Assign DisplayName="Store normalized attempt by ID" sap2010:WorkflowViewState.IdRef="Assign_4">
+              <Assign.To>
+                <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[records(CLng(record("ItemId")))]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[record]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <Assign DisplayName="Count observed attempts for request" sap2010:WorkflowViewState.IdRef="Assign_5">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:Int32">[attemptCounts(requestKey)]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:Int32">[If(attemptCounts.ContainsKey(requestKey),attemptCounts(requestKey),0)+1]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <If Condition="[Not latest.ContainsKey(requestKey) OrElse CLng(record(&quot;ItemId&quot;)) &gt; CLng(latest(requestKey)(&quot;ItemId&quot;))]" DisplayName="Select newest attempt without status bias" sap2010:WorkflowViewState.IdRef="If_1">
+              <If.Then>
+                <Sequence DisplayName="Use newest queue attempt" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                  <Assign DisplayName="Update current request representative" sap2010:WorkflowViewState.IdRef="Assign_6">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[latest(requestKey)]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[record]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                </Sequence>
+              </If.Then>
+            </If>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <ui:ForEach x:TypeArguments="scg:Dictionary(x:String, x:Object)" CurrentIndex="{x:Null}" DisplayName="Select requests by current attempt reporting date" sap2010:WorkflowViewState.IdRef="ForEach`1_3" Values="[latest.Values]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="scg:Dictionary(x:String, x:Object)">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" Name="currentRecord" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Apply inclusive start and exclusive end" sap2010:WorkflowViewState.IdRef="Sequence_5">
+            <Assign DisplayName="Evaluate reporting period membership" sap2010:WorkflowViewState.IdRef="Assign_7">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:Boolean">[isInPeriod]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:Boolean">[CDate(currentRecord("ReportTimestampUtc")) &gt;= CDate(in_Config("_PeriodStartUtc")) AndAlso CDate(currentRecord("ReportTimestampUtc")) &lt; CDate(in_Config("_PeriodEndUtc"))]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <Assign DisplayName="Mark current attempt" sap2010:WorkflowViewState.IdRef="Assign_8">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:Object">[currentRecord("IsCurrentAttempt")]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:Object">[True]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <Assign DisplayName="Count exactly one in-period request" sap2010:WorkflowViewState.IdRef="Assign_9">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:Object">[currentRecord("CountedRequest")]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:Object">[isInPeriod]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <If Condition="[isInPeriod OrElse CDate(currentRecord(&quot;ReportTimestampUtc&quot;))=DateTime.MinValue]" DisplayName="Include selected requests and undated diagnostics" sap2010:WorkflowViewState.IdRef="If_2">
+              <If.Then>
+                <Sequence DisplayName="Retain request history for details" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                  <Assign DisplayName="Add selected request key" sap2010:WorkflowViewState.IdRef="Assign_10">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="scg:HashSet(x:String)">[selectedKeys]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="scg:HashSet(x:String)">[New HashSet(Of String)(selectedKeys.Concat(New String(){CStr(currentRecord("RequestKey"))}),StringComparer.Ordinal)]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                </Sequence>
+              </If.Then>
+            </If>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <ui:ForEach x:TypeArguments="scg:Dictionary(x:String, x:Object)" CurrentIndex="{x:Null}" DisplayName="Write each selected request attempt to Details" sap2010:WorkflowViewState.IdRef="ForEach`1_4" Values="[records.Values.Where(Function(r) selectedKeys.Contains(CStr(r(&quot;RequestKey&quot;)))).OrderBy(Function(r) CStr(r(&quot;RequestKey&quot;)),StringComparer.Ordinal).ThenBy(Function(r) CLng(r(&quot;ItemId&quot;)))]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="scg:Dictionary(x:String, x:Object)">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" Name="detailRecord" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Append attempt history" sap2010:WorkflowViewState.IdRef="Sequence_7">
+            <Assign DisplayName="Record observed history size" sap2010:WorkflowViewState.IdRef="Assign_11">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:Object">[detailRecord("AttemptsObserved")]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:Object">[attemptCounts(CStr(detailRecord("RequestKey")))]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[out_dt_Details.Columns.Cast(Of DataColumn)().Select(Function(c) If(detailRecord(c.ColumnName),DBNull.Value)).ToArray()]" DataTable="[out_dt_Details]" DisplayName="Append typed detail row" sap2010:WorkflowViewState.IdRef="AddDataRow_1" />
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <Assign DisplayName="Select one counted row per verification request" sap2010:WorkflowViewState.IdRef="Assign_12">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:IEnumerable(sd:DataRow)">[countedRows]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:IEnumerable(sd:DataRow)">[out_dt_Details.AsEnumerable().Where(Function(r) CBool(r("CountedRequest"))).ToArray()]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Calculate patient and request summary" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" UnSafe="False" WorkflowFileName="Reporting/BuildReportSummary.xaml">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+        <InArgument x:TypeArguments="sd:DataTable" x:Key="in_dt_Details">[out_dt_Details]</InArgument>
+        <InArgument x:TypeArguments="x:Int32" x:Key="in_RetrievedAttempts">[in_Items.Count]</InArgument>
+        <InOutArgument x:TypeArguments="sd:DataTable" x:Key="io_dt_Summary">[out_dt_Summary]</InOutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <ui:LogMessage DisplayName="Log report aggregation completed" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Info" Message="[&quot;Reporter aggregation completed. Requests=&quot; &amp; countedRows.Count().ToString() &amp; &quot;; detail attempts=&quot; &amp; out_dt_Details.Rows.Count.ToString()]" />
+  </Sequence>
+</Activity>

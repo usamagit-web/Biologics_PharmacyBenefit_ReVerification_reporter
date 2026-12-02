@@ -1,0 +1,26 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+  "entryPoints": [
+    {
+      "filePath": "Main.xaml",
+      "uniqueId": "1a41ea88-a6be-4213-ab4b-1ed5a5b9da69",
+      "type": "process",
+      "input": {
+        "type": "object",
+        "properties": {
+          "in_ConfigBucketName": {
+            "type": "string",
+            "x-default-expression": "\"InsuranceReverification_Configs\"",
+            "default": "InsuranceReverification_Configs"
+          },
+          "in_ConfigBucketFolder": {
+            "type": "string",
+            "x-default-expression": "\"InsuranceReVerification\"",
+            "default": "InsuranceReVerification"
+          }
+        },
+        "required": []
+      }
+    }
+  ]
+}

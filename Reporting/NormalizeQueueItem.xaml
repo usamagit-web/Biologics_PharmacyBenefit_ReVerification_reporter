@@ -1,0 +1,237 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="NormalizeQueueItem" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Item" Type="InArgument(njl:JObject)" />
+    <x:Property Name="out_Record" Type="OutArgument(scg:Dictionary(x:String, x:Object))" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Normalize queue attempt using actual producer contract" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="njl:JObject" Name="specificContent" />
+      <Variable x:TypeArguments="njl:JObject" Name="outputData" />
+      <Variable x:TypeArguments="njl:JObject" Name="processingException" />
+      <Variable x:TypeArguments="x:String" Name="specificIssue" />
+      <Variable x:TypeArguments="x:String" Name="outputIssue" />
+      <Variable x:TypeArguments="x:String" Name="exceptionIssue" />
+      <Variable x:TypeArguments="x:String" Default="Unclassified" Name="category" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Parse SpecificContent or API SpecificData" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Reporting/ReadJsonObject.xaml">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="njl:JToken" x:Key="in_Value">[If(in_Item("SpecificContent"),in_Item("SpecificData"))]</InArgument>
+        <OutArgument x:TypeArguments="njl:JObject" x:Key="out_Object">[specificContent]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_Issue">[specificIssue]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Parse Performer OutputData" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="Reporting/ReadJsonObject.xaml">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="njl:JToken" x:Key="in_Value">[in_Item("OutputData")]</InArgument>
+        <OutArgument x:TypeArguments="njl:JObject" x:Key="out_Object">[outputData]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_Issue">[outputIssue]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Parse processing exception details" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" UnSafe="False" WorkflowFileName="Reporting/ReadJsonObject.xaml">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="njl:JToken" x:Key="in_Value">[in_Item("ProcessingException")]</InArgument>
+        <OutArgument x:TypeArguments="njl:JObject" x:Key="out_Object">[processingException]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_Issue">[exceptionIssue]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <Assign DisplayName="Create attempt metadata" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[out_Record]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[New Dictionary(Of String,Object) From {{"ItemId",CLng(in_Item("Id"))},{"Reference",CStr(in_Item("Reference"))},{"AncestorId",CStr(in_Item("AncestorId"))},{"RetryNumber",If(in_Item("RetryNumber") Is Nothing OrElse in_Item("RetryNumber").Type=JTokenType.Null,0, CInt(in_Item("RetryNumber")))},{"QueueStatus",CStr(in_Item("Status"))},{"ExceptionType",If(String.IsNullOrWhiteSpace(CStr(in_Item("ProcessingExceptionType"))),CStr(processingException("Type")),CStr(in_Item("ProcessingExceptionType")))},{"ExceptionReason",CStr(processingException("Reason"))},{"ExceptionDetails",CStr(processingException("Details"))},{"PayloadIssue",String.Join("; ", New String(){specificIssue,outputIssue,exceptionIssue}.Where(Function(v) Not String.IsNullOrWhiteSpace(v)))},{"RequestKey",String.Empty},{"PatientKey",String.Empty},{"ReportTimestampUtc",DateTime.MinValue},{"CreationTimeUtc",DBNull.Value},{"EndProcessingUtc",DBNull.Value},{"IsCurrentAttempt",False},{"CountedRequest",False},{"AttemptsObserved",0}}]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Read Dispatcher specific content fields" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[&quot;PatientIdentifier,PatientIdentifierField,VerificationCycle,SourceMode,SourceQueue,LastEventType,LastEventDate,OnFileBIN,OnFilePCN,OnFilePayerName,OnFileMemberId&quot;.Split(&quot;,&quot;c)]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="fieldName" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Carry original specific content value" sap2010:WorkflowViewState.IdRef="Sequence_2">
+            <Assign DisplayName="Read specific content field as text" sap2010:WorkflowViewState.IdRef="Assign_2">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:Object">[out_Record(fieldName)]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:Object">[If(CStr(specificContent(fieldName)),String.Empty)]</InArgument>
+              </Assign.Value>
+            </Assign>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Read Performer output fields" sap2010:WorkflowViewState.IdRef="ForEach`1_2" Values="[&quot;Outcome,ProposedLastEvent,ManualReviewRequired,IsSimulated,StatusApplied,ComparisonRule,EligibilityStatus&quot;.Split(&quot;,&quot;c)]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="fieldName" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Carry original result field" sap2010:WorkflowViewState.IdRef="Sequence_3">
+            <Assign DisplayName="Read output field without inferring success" sap2010:WorkflowViewState.IdRef="Assign_3">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:Object">[out_Record(If(fieldName="Outcome","BusinessOutcome",fieldName))]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:Object">[If(CStr(outputData(fieldName)),String.Empty)]</InArgument>
+              </Assign.Value>
+            </Assign>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Read queue timestamps in UTC" sap2010:WorkflowViewState.IdRef="ForEach`1_3" Values="[New String(){&quot;CreationTime&quot;,&quot;EndProcessing&quot;}]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="timestampName" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Parse optional timestamp" sap2010:WorkflowViewState.IdRef="Sequence_4">
+            <If Condition="[in_Item(timestampName) IsNot Nothing AndAlso in_Item(timestampName).Type &lt;&gt; JTokenType.Null]" DisplayName="Has queue timestamp" sap2010:WorkflowViewState.IdRef="If_1">
+              <If.Then>
+                <Sequence DisplayName="Normalize timestamp to UTC" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                  <TryCatch DisplayName="Retain invalid timestamp diagnostic" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+                    <TryCatch.Try>
+                      <Sequence DisplayName="Read typed UTC timestamp" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                        <Assign DisplayName="Store UTC timestamp" sap2010:WorkflowViewState.IdRef="Assign_4">
+                          <Assign.To>
+                            <OutArgument x:TypeArguments="x:Object">[out_Record(timestampName &amp; "Utc")]</OutArgument>
+                          </Assign.To>
+                          <Assign.Value>
+                            <InArgument x:TypeArguments="x:Object">[in_Item(timestampName).ToObject(Of DateTimeOffset)().UtcDateTime]</InArgument>
+                          </Assign.Value>
+                        </Assign>
+                      </Sequence>
+                    </TryCatch.Try>
+                    <TryCatch.Catches>
+                      <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+                        <ActivityAction x:TypeArguments="s:Exception">
+                          <ActivityAction.Argument>
+                            <DelegateInArgument x:TypeArguments="s:Exception" Name="timestampException" />
+                          </ActivityAction.Argument>
+                          <Sequence DisplayName="Flag invalid date without exposing payload" sap2010:WorkflowViewState.IdRef="Sequence_7">
+                            <Assign DisplayName="Record date quality issue" sap2010:WorkflowViewState.IdRef="Assign_5">
+                              <Assign.To>
+                                <OutArgument x:TypeArguments="x:Object">[out_Record("PayloadIssue")]</OutArgument>
+                              </Assign.To>
+                              <Assign.Value>
+                                <InArgument x:TypeArguments="x:Object">[CStr(out_Record("PayloadIssue")) &amp; "; Invalid " &amp; timestampName &amp; " (" &amp; timestampException.GetType().Name &amp; ")"]</InArgument>
+                              </Assign.Value>
+                            </Assign>
+                          </Sequence>
+                        </ActivityAction>
+                      </Catch>
+                    </TryCatch.Catches>
+                  </TryCatch>
+                </Sequence>
+              </If.Then>
+            </If>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <Assign DisplayName="Choose completion date or pending creation date" sap2010:WorkflowViewState.IdRef="Assign_6">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[out_Record("ReportTimestampUtc")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[If(Not Convert.IsDBNull(out_Record("EndProcessingUtc")),out_Record("EndProcessingUtc"),If(Not Convert.IsDBNull(out_Record("CreationTimeUtc")),out_Record("CreationTimeUtc"),DateTime.MinValue))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <If Condition="[Not String.IsNullOrWhiteSpace(CStr(out_Record(&quot;PatientIdentifier&quot;))) AndAlso Not String.IsNullOrWhiteSpace(CStr(out_Record(&quot;PatientIdentifierField&quot;)))]" DisplayName="Has stable patient identity" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Then>
+        <Sequence DisplayName="Build patient identity across cycles" sap2010:WorkflowViewState.IdRef="Sequence_8">
+          <Assign DisplayName="Set unambiguous patient key" sap2010:WorkflowViewState.IdRef="Assign_7">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:Object">[out_Record("PatientKey")]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:Object">[CStr(out_Record("PatientIdentifierField")).Trim().Length.ToString() &amp; ":" &amp; CStr(out_Record("PatientIdentifierField")).Trim() &amp; CStr(out_Record("PatientIdentifier")).Trim()]</InArgument>
+            </Assign.Value>
+          </Assign>
+        </Sequence>
+      </If.Then>
+    </If>
+    <Switch x:TypeArguments="x:String" DisplayName="Classify queue state independently of business outcome" Expression="[CStr(out_Record(&quot;QueueStatus&quot;))]" sap2010:WorkflowViewState.IdRef="Switch`1_1">
+      <Switch.Default>
+        <Sequence DisplayName="Retain other operational states" sap2010:WorkflowViewState.IdRef="Sequence_12">
+          <Assign DisplayName="Classify pending and excluded states" sap2010:WorkflowViewState.IdRef="Assign_10">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[category]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[If(New String(){"New","InProgress","Retried"}.Contains(CStr(out_Record("QueueStatus"))),"Pending",If(New String(){"Abandoned","Deleted"}.Contains(CStr(out_Record("QueueStatus"))),CStr(out_Record("QueueStatus")),"Unclassified"))]</InArgument>
+            </Assign.Value>
+          </Assign>
+        </Sequence>
+      </Switch.Default>
+      <Sequence x:Key="Successful" DisplayName="Read successful business outcome" sap2010:WorkflowViewState.IdRef="Sequence_9">
+        <If Condition="[String.IsNullOrEmpty(outputIssue) AndAlso New String(){&quot;NoInsuranceChange&quot;,&quot;InsuranceChanged&quot;,&quot;ManualIntervention&quot;}.Contains(CStr(out_Record(&quot;BusinessOutcome&quot;)))]" DisplayName="Has a recognized Performer outcome" sap2010:WorkflowViewState.IdRef="If_3">
+          <If.Then>
+            <Sequence DisplayName="Use explicit Performer classification" sap2010:WorkflowViewState.IdRef="Sequence_10">
+              <Assign DisplayName="Set recognized outcome category" sap2010:WorkflowViewState.IdRef="Assign_8">
+                <Assign.To>
+                  <OutArgument x:TypeArguments="x:String">[category]</OutArgument>
+                </Assign.To>
+                <Assign.Value>
+                  <InArgument x:TypeArguments="x:String">[CStr(out_Record("BusinessOutcome"))]</InArgument>
+                </Assign.Value>
+              </Assign>
+            </Sequence>
+          </If.Then>
+        </If>
+      </Sequence>
+      <Sequence x:Key="Failed" DisplayName="Classify recorded processing failure" sap2010:WorkflowViewState.IdRef="Sequence_11">
+        <Assign DisplayName="Separate Business and Application exceptions" sap2010:WorkflowViewState.IdRef="Assign_9">
+          <Assign.To>
+            <OutArgument x:TypeArguments="x:String">[category]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="x:String">[If(CStr(out_Record("ExceptionType"))="BusinessException","BusinessException",If(CStr(out_Record("ExceptionType"))="ApplicationException","SystemException","Unclassified"))]</InArgument>
+          </Assign.Value>
+        </Assign>
+      </Sequence>
+    </Switch>
+    <Assign DisplayName="Record reporting category" sap2010:WorkflowViewState.IdRef="Assign_11">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[out_Record("ReportCategory")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[category]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Trace queue normalization returned" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Trace" Message="[&quot;Reporter attempt normalization returned.&quot;]" />
+  </Sequence>
+</Activity>

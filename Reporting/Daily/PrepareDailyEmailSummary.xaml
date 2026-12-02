@@ -1,0 +1,172 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="PrepareDailyEmailSummary" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_dt_Details" Type="InArgument(sd:DataTable)" />
+    <x:Property Name="in_dt_Summary" Type="InArgument(sd:DataTable)" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Net</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
+      <AssemblyReference>System.Net.Primitives</AssemblyReference>
+      <AssemblyReference>System.Globalization</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Prepare reconciled daily KPI and encoded exception follow-up" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:Int32)" Name="counts" />
+      <Variable x:TypeArguments="x:Int32" Name="total" />
+      <Variable x:TypeArguments="x:Int32" Name="success" />
+      <Variable x:TypeArguments="x:Int32" Name="failed" />
+      <Variable x:TypeArguments="x:Int32" Name="manual" />
+      <Variable x:TypeArguments="x:Int32" Name="action" />
+      <Variable x:TypeArguments="scg:IEnumerable(sd:DataRow)" Name="followUp" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log helper start" Level="Trace" Message="Start PrepareDailyEmailSummary" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+    <Assign DisplayName="Read numeric report metrics" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Int32)">[counts]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Int32)">[in_dt_Summary.AsEnumerable().ToDictionary(Function(r) CStr(r("Metric")),Function(r) CInt(r("Count")),StringComparer.Ordinal)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Read daily request total" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Int32">[total]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Int32">[counts("VerificationRequests")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Count successful verified outcomes" sap2010:WorkflowViewState.IdRef="Assign_3">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Int32">[success]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Int32">[counts("NoInsuranceChange")+counts("InsuranceChanged")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Count terminal failures separately from manual review" sap2010:WorkflowViewState.IdRef="Assign_4">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Int32">[failed]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Int32">[counts("BusinessException")+counts("SystemException")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Read manual intervention count" sap2010:WorkflowViewState.IdRef="Assign_5">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Int32">[manual]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Int32">[counts("ManualIntervention")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Count actionable terminal requests" sap2010:WorkflowViewState.IdRef="Assign_6">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Int32">[action]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Int32">[failed+manual]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <If Condition="[total&lt;&gt;success+failed+manual OrElse total&lt;&gt;in_dt_Details.Rows.Count]" DisplayName="Reconcile email totals with workbook detail rows" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Reject inconsistent daily email summary" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <Throw DisplayName="Daily KPI reconciliation failed" Exception="[New InvalidOperationException(&quot;Daily report metrics do not reconcile with terminal request detail rows.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Retain report counts for the approved email template" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[New String(){&quot;VerificationRequests&quot;,&quot;UniquePatients&quot;,&quot;NoInsuranceChange&quot;,&quot;InsuranceChanged&quot;,&quot;ManualIntervention&quot;,&quot;BusinessException&quot;,&quot;SystemException&quot;,&quot;SimulatedRequests&quot;,&quot;StatusAppliedRequests&quot;}]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="metric" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Store reconciled metric" sap2010:WorkflowViewState.IdRef="Sequence_3">
+            <Assign DisplayName="Retain typed email metric" sap2010:WorkflowViewState.IdRef="Assign_7">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:Object">[in_Config("_Kpi" &amp; metric)]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:Object">[counts(metric).ToString(CultureInfo.InvariantCulture)]</InArgument>
+              </Assign.Value>
+            </Assign>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <Assign DisplayName="Retain success percentage with zero-data policy" sap2010:WorkflowViewState.IdRef="Assign_8">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[in_Config("_KpiSuccessRate")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[If(total=0,"N/A",(100D*success/total).ToString("0.#",CultureInfo.InvariantCulture) &amp; "%")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Retain failure percentage with zero-data policy" sap2010:WorkflowViewState.IdRef="Assign_9">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[in_Config("_KpiFailureRate")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[If(total=0,"N/A",(100D*failed/total).ToString("0.#",CultureInfo.InvariantCulture) &amp; "%")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Retain actionable request count" sap2010:WorkflowViewState.IdRef="Assign_10">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[in_Config("_KpiActionRequired")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[action.ToString(CultureInfo.InvariantCulture)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Select bounded actionable follow-up rows" sap2010:WorkflowViewState.IdRef="Assign_11">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:IEnumerable(sd:DataRow)">[followUp]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:IEnumerable(sd:DataRow)">[in_dt_Details.AsEnumerable().Where(Function(r) New String(){"ManualIntervention","BusinessException","SystemException"}.Contains(CStr(r("ReportCategory")))).Take(20).ToArray()]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Build follow-up markup with every producer value HTML encoded" sap2010:WorkflowViewState.IdRef="Assign_12">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[in_Config("_FollowUpHtml")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[If(action=0,"&lt;p&gt;No terminal requests require follow-up.&lt;/p&gt;","&lt;table role='presentation' width='100%' cellpadding='8' cellspacing='0' style='border-collapse:collapse;font-size:12px'&gt;&lt;tr style='background:#EAF4FB'&gt;&lt;th align='left'&gt;Reference&lt;/th&gt;&lt;th align='left'&gt;Outcome&lt;/th&gt;&lt;th align='left'&gt;Reason / stage&lt;/th&gt;&lt;/tr&gt;" &amp; String.Join(String.Empty,followUp.Select(Function(r) "&lt;tr&gt;&lt;td style='border-bottom:1px solid #ddd'&gt;" &amp; WebUtility.HtmlEncode(CStr(r("Reference"))) &amp; "&lt;/td&gt;&lt;td style='border-bottom:1px solid #ddd'&gt;" &amp; WebUtility.HtmlEncode(CStr(r("ReportCategory"))) &amp; "&lt;/td&gt;&lt;td style='border-bottom:1px solid #ddd'&gt;" &amp; WebUtility.HtmlEncode(New String((CStr(r("ExceptionDetails")) &amp; " " &amp; If(String.IsNullOrWhiteSpace(CStr(r("ExceptionReason"))),If(CStr(r("ReportCategory"))="ManualIntervention","Manual review required",CStr(r("ExceptionType"))),CStr(r("ExceptionReason")))).Take(300).ToArray())) &amp; "&lt;/td&gt;&lt;/tr&gt;")) &amp; "&lt;/table&gt;&lt;p&gt;Showing " &amp; followUp.Count().ToString(CultureInfo.InvariantCulture) &amp; " of " &amp; action.ToString(CultureInfo.InvariantCulture) &amp; " actionable requests. Full details are in the workbook.&lt;/p&gt;")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Log helper end" Level="Trace" Message="End PrepareDailyEmailSummary: Success" sap2010:WorkflowViewState.IdRef="LogMessage_2" />
+  </Sequence>
+</Activity>

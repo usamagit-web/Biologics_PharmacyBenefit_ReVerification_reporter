@@ -1,0 +1,150 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="SendReporterNotification" this:SendReporterNotification.in_DeliveryWorkflow="Reporting/SendReporterOutlook.xaml" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:this="clr-namespace:" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_Exception" Type="InArgument(s:Exception)" />
+    <x:Property Name="in_DeliveryWorkflow" Type="InArgument(x:String)" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="8">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Deliver one best effort terminal Reporter email" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="eventName" />
+      <Variable x:TypeArguments="x:String" Name="subject" />
+      <Variable x:TypeArguments="x:String" Name="html" />
+      <Variable x:TypeArguments="s:String[]" Name="attachments" />
+      <Variable x:TypeArguments="s:String[]" Name="recipients" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log terminal notification entry" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Trace" Message="[&quot;Evaluating Reporter terminal notification.&quot;]" />
+    <If Condition="[in_Config IsNot Nothing AndAlso in_Config.ContainsKey(&quot;_ConfigValidated&quot;) AndAlso CBool(in_Config(&quot;_ConfigValidated&quot;)) AndAlso Not in_Config.ContainsKey(&quot;_EmailStatus&quot;)]" DisplayName="Use trusted config once per run" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Evaluate event delivery switch" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <Assign DisplayName="Choose notification outcome" sap2010:WorkflowViewState.IdRef="Assign_1">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[eventName]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[If(in_Exception Is Nothing,"Success","Failure")]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <Assign DisplayName="Record disabled notification by default" sap2010:WorkflowViewState.IdRef="Assign_2">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:Object">[in_Config("_EmailStatus")]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:Object">["Disabled"]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <If Condition="[CBool(in_Config(&quot;Email&quot; &amp; eventName &amp; &quot;Enabled&quot;))]" DisplayName="Deliver enabled event notification" sap2010:WorkflowViewState.IdRef="If_2">
+            <If.Then>
+              <Sequence DisplayName="Attempt delivery without processing retry" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                <TryCatch DisplayName="Contain email rendering and delivery failure" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+                  <TryCatch.Try>
+                    <Sequence DisplayName="Render and submit one Outlook message" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                      <Assign DisplayName="Mark notification attempt before external submission" sap2010:WorkflowViewState.IdRef="Assign_3">
+                        <Assign.To>
+                          <OutArgument x:TypeArguments="x:Object">[in_Config("_EmailStatus")]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                          <InArgument x:TypeArguments="x:Object">["Attempting"]</InArgument>
+                        </Assign.Value>
+                      </Assign>
+                      <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Render configured HTML and verified attachment" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Reporting/RenderReporterEmail.xaml">
+                        <ui:InvokeWorkflowFile.Arguments>
+                          <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+                          <InArgument x:TypeArguments="s:Exception" x:Key="in_Exception">[in_Exception]</InArgument>
+                          <OutArgument x:TypeArguments="x:String" x:Key="out_Subject">[subject]</OutArgument>
+                          <OutArgument x:TypeArguments="x:String" x:Key="out_Html">[html]</OutArgument>
+                          <OutArgument x:TypeArguments="s:String[]" x:Key="out_Attachments">[attachments]</OutArgument>
+                          <OutArgument x:TypeArguments="s:String[]" x:Key="out_Recipients">[recipients]</OutArgument>
+                        </ui:InvokeWorkflowFile.Arguments>
+                      </ui:InvokeWorkflowFile>
+                      <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Submit direct Outlook notification once" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="[in_DeliveryWorkflow]">
+                        <ui:InvokeWorkflowFile.Arguments>
+                          <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+                          <InArgument x:TypeArguments="x:String" x:Key="in_Subject">[subject]</InArgument>
+                          <InArgument x:TypeArguments="x:String" x:Key="in_Html">[html]</InArgument>
+                          <InArgument x:TypeArguments="s:String[]" x:Key="in_Attachments">[attachments]</InArgument>
+                          <InArgument x:TypeArguments="s:String[]" x:Key="in_Recipients">[recipients]</InArgument>
+                        </ui:InvokeWorkflowFile.Arguments>
+                      </ui:InvokeWorkflowFile>
+                      <Assign DisplayName="Record accepted submission" sap2010:WorkflowViewState.IdRef="Assign_4">
+                        <Assign.To>
+                          <OutArgument x:TypeArguments="x:Object">[in_Config("_EmailStatus")]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                          <InArgument x:TypeArguments="x:Object">["Accepted"]</InArgument>
+                        </Assign.Value>
+                      </Assign>
+                      <ui:LogMessage DisplayName="Log Outlook acceptance" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Info" Message="[&quot;Reporter &quot; &amp; eventName &amp; &quot; email accepted by Outlook. Inbox delivery is not verified.&quot;]" />
+                    </Sequence>
+                  </TryCatch.Try>
+                  <TryCatch.Catches>
+                    <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+                      <ActivityAction x:TypeArguments="s:Exception">
+                        <ActivityAction.Argument>
+                          <DelegateInArgument x:TypeArguments="s:Exception" Name="emailException" />
+                        </ActivityAction.Argument>
+                        <Sequence DisplayName="Retain processing outcome and log notification failure" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                          <Assign DisplayName="Record notification failure separately" sap2010:WorkflowViewState.IdRef="Assign_5">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:Object">[in_Config("_EmailStatus")]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:Object">["Failed"]</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Retain delivery exception separately" sap2010:WorkflowViewState.IdRef="Assign_6">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:Object">[in_Config("_EmailException")]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:Object">[emailException]</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                          <ui:LogMessage DisplayName="Log safe email failure without replacing processing exception" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="Warn" Message="[&quot;Reporter email failed (&quot; &amp; emailException.GetType().Name &amp; &quot;). Processing outcome is unchanged; no automatic resend.&quot;]" />
+                        </Sequence>
+                      </ActivityAction>
+                    </Catch>
+                  </TryCatch.Catches>
+                </TryCatch>
+              </Sequence>
+            </If.Then>
+          </If>
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <Sequence DisplayName="Skip untrusted config or repeated notification" sap2010:WorkflowViewState.IdRef="Sequence_6">
+          <ui:LogMessage DisplayName="Log notification skipped" sap2010:WorkflowViewState.IdRef="LogMessage_4" Level="Trace" Message="[&quot;Reporter notification skipped: trusted settings unavailable or notification already evaluated.&quot;]" />
+        </Sequence>
+      </If.Else>
+    </If>
+  </Sequence>
+</Activity>

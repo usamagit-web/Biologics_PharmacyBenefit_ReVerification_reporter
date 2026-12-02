@@ -1,0 +1,135 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="PersistReportingEvent" this:PersistReportingEvent.in_TransportWorkflow="Reporting/Daily/ReportingTransport.xaml" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:this="clr-namespace:" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_Event" Type="InArgument(njl:JObject)" />
+    <x:Property Name="in_History" Type="InArgument(scg:Dictionary(x:String, njl:JObject))" />
+    <x:Property Name="in_TransportWorkflow" Type="InArgument(x:String)" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Newtonsoft.Json</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Persist and verify immutable event before queue acknowledgment" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="njl:JObject" Name="validEvent" />
+      <Variable x:TypeArguments="njl:JArray" Name="merged" />
+      <Variable x:TypeArguments="x:String" Name="requestKey" />
+      <Variable x:TypeArguments="x:String" Name="eventId" />
+      <Variable x:TypeArguments="x:String" Name="key" />
+      <Variable x:TypeArguments="x:String" Name="readback" />
+      <Variable x:TypeArguments="x:Boolean" Name="wasAdded" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log helper start" Level="Trace" Message="Start PersistReportingEvent" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Validate terminal report event" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Reporting/Events/ValidateReportingEvent.xaml">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="njl:JObject" x:Key="in_Event">[in_Event]</InArgument>
+        <OutArgument x:TypeArguments="njl:JObject" x:Key="out_Event">[validEvent]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_RequestKey">[requestKey]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <Assign DisplayName="Read validated immutable identity" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[eventId]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[CStr(validEvent("ReportingEventId"))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Check exact redelivery or conflicting event identity" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="Reporting/Events/MergeReportingEventLedger.xaml">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="njl:JArray" x:Key="in_Events">[If(in_History.ContainsKey(eventId),New JArray(in_History(eventId)),New JArray())]</InArgument>
+        <InArgument x:TypeArguments="njl:JObject" x:Key="in_Event">[validEvent]</InArgument>
+        <OutArgument x:TypeArguments="njl:JArray" x:Key="out_Events">[merged]</OutArgument>
+        <OutArgument x:TypeArguments="x:Boolean" x:Key="out_WasAdded">[wasAdded]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <If Condition="[wasAdded]" DisplayName="Write only a genuinely new event" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Write and read back durable event JSON" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <If Condition="[in_History.Count&gt;=CInt(in_Config(&quot;MaxHistoryEvents&quot;))]" DisplayName="Reject incomplete history at configured capacity" sap2010:WorkflowViewState.IdRef="If_2">
+            <If.Then>
+              <Sequence DisplayName="Stop capacity overflow without acknowledging event" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                <Throw DisplayName="History capacity reached" Exception="[New InvalidOperationException(&quot;Reporting history limit reached; event was not acknowledged.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+              </Sequence>
+            </If.Then>
+          </If>
+          <Assign DisplayName="Use global immutable event object key" sap2010:WorkflowViewState.IdRef="Assign_2">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[key]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[DirectCast(in_Config("HistoryPrefix"),String) &amp; "/Events/" &amp; eventId &amp; ".json"]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Write new history object" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" UnSafe="False" WorkflowFileName="[in_TransportWorkflow]">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_Operation">Write</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_Key">[key]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_Text">[validEvent.ToString(Formatting.None)]</InArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Read durable history before acknowledgment" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_4" UnSafe="False" WorkflowFileName="[in_TransportWorkflow]">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_Operation">Read</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_Key">[key]</InArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="out_Text">[readback]</OutArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+          <If Condition="[Not String.Equals(readback,validEvent.ToString(Formatting.None),StringComparison.Ordinal)]" DisplayName="Require exact durable event readback" sap2010:WorkflowViewState.IdRef="If_3">
+            <If.Then>
+              <Sequence DisplayName="Stop uncertain storage write" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                <Throw DisplayName="History readback mismatch" Exception="[New InvalidOperationException(&quot;Durable event verification failed; reporting item was not acknowledged.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+              </Sequence>
+            </If.Then>
+          </If>
+          <Assign DisplayName="Index event only after durable verification" sap2010:WorkflowViewState.IdRef="Assign_3">
+            <Assign.To>
+              <OutArgument x:TypeArguments="njl:JObject">[in_History(eventId)]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="njl:JObject">[validEvent]</InArgument>
+            </Assign.Value>
+          </Assign>
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Acknowledge persisted or identical redelivered reporting event" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_5" UnSafe="False" WorkflowFileName="[in_TransportWorkflow]">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_Operation">Ack</InArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <ui:LogMessage DisplayName="Log helper end" Level="Trace" Message="End PersistReportingEvent: Success" sap2010:WorkflowViewState.IdRef="LogMessage_2" />
+  </Sequence>
+</Activity>

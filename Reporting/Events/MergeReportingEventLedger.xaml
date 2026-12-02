@@ -1,0 +1,148 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="MergeReportingEventLedger" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Events" Type="InArgument(njl:JArray)" />
+    <x:Property Name="in_Event" Type="InArgument(njl:JObject)" />
+    <x:Property Name="out_Events" Type="OutArgument(njl:JArray)" />
+    <x:Property Name="out_WasAdded" Type="OutArgument(x:Boolean)" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Merge immutable reporting events in memory" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="njl:JObject" Name="validatedEvent" />
+      <Variable x:TypeArguments="njl:JObject" Name="existingEvent" />
+      <Variable x:TypeArguments="njl:JArray" Name="candidateEvents" />
+      <Variable x:TypeArguments="scg:Dictionary(x:String, njl:JObject)" Default="[New Dictionary(Of String,JObject)(StringComparer.Ordinal)]" Name="eventsById" />
+      <Variable x:TypeArguments="x:String" Name="requestKey" />
+      <Variable x:TypeArguments="x:String" Name="eventId" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log merge start" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Trace" Message="[&quot;Start reporting event merge&quot;]" />
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Validate incoming terminal event" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Reporting/Events/ValidateReportingEvent.xaml">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="njl:JObject" x:Key="in_Event">[in_Event]</InArgument>
+        <OutArgument x:TypeArguments="njl:JObject" x:Key="out_Event">[validatedEvent]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_RequestKey">[requestKey]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <Assign DisplayName="Use empty ledger when no history supplied" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="njl:JArray">[candidateEvents]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="njl:JArray">[If(in_Events Is Nothing,New JArray(),DirectCast(in_Events.DeepClone(),JArray))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:ForEach x:TypeArguments="njl:JToken" CurrentIndex="{x:Null}" DisplayName="Validate and index existing immutable events" sap2010:WorkflowViewState.IdRef="ForEach_1" Values="[candidateEvents]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="njl:JToken">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="njl:JToken" Name="entry" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Check stored event identity" sap2010:WorkflowViewState.IdRef="Sequence_2">
+            <If Condition="[Not TypeOf entry Is JObject]" DisplayName="Require object in event ledger" sap2010:WorkflowViewState.IdRef="If_1">
+              <If.Then>
+                <Throw DisplayName="Reject corrupt ledger item" Exception="[New InvalidOperationException(&quot;Reporting ledger contains a non-object event.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+              </If.Then>
+            </If>
+            <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Validate existing event before merge" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="Reporting/Events/ValidateReportingEvent.xaml">
+              <ui:InvokeWorkflowFile.Arguments>
+                <InArgument x:TypeArguments="njl:JObject" x:Key="in_Event">[DirectCast(entry,JObject)]</InArgument>
+                <OutArgument x:TypeArguments="njl:JObject" x:Key="out_Event">[existingEvent]</OutArgument>
+                <OutArgument x:TypeArguments="x:String" x:Key="out_RequestKey">[requestKey]</OutArgument>
+              </ui:InvokeWorkflowFile.Arguments>
+            </ui:InvokeWorkflowFile>
+            <Assign DisplayName="Read validated stable event ID" sap2010:WorkflowViewState.IdRef="Assign_2">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:String">[eventId]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:String">[CStr(existingEvent("ReportingEventId"))]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <If Condition="[eventsById.ContainsKey(eventId) AndAlso Not JToken.DeepEquals(eventsById(eventId),existingEvent)]" DisplayName="Detect conflicting stored identity" sap2010:WorkflowViewState.IdRef="If_2">
+              <If.Then>
+                <Throw DisplayName="Reject conflicting stored event" Exception="[New InvalidOperationException(&quot;Conflicting payloads share a ReportingEventId; ledger was not changed.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+              </If.Then>
+            </If>
+            <Assign DisplayName="Index independent existing event" sap2010:WorkflowViewState.IdRef="Assign_3">
+              <Assign.To>
+                <OutArgument x:TypeArguments="njl:JObject">[eventsById(eventId)]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="njl:JObject">[existingEvent]</InArgument>
+              </Assign.Value>
+            </Assign>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <Assign DisplayName="Read incoming stable event ID" sap2010:WorkflowViewState.IdRef="Assign_4">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[eventId]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[CStr(validatedEvent("ReportingEventId"))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <If Condition="[eventsById.ContainsKey(eventId) AndAlso Not JToken.DeepEquals(eventsById(eventId),validatedEvent)]" DisplayName="Require exact payload on event redelivery" sap2010:WorkflowViewState.IdRef="If_3">
+      <If.Then>
+        <Throw DisplayName="Reject changed event under reused identity" Exception="[New InvalidOperationException(&quot;ReportingEventId was reused with changed content; ledger was not changed.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_3" />
+      </If.Then>
+    </If>
+    <Assign DisplayName="Record whether this is a new event" sap2010:WorkflowViewState.IdRef="Assign_5">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Boolean">[out_WasAdded]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Boolean">[Not eventsById.ContainsKey(eventId)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Add or retain identical event" sap2010:WorkflowViewState.IdRef="Assign_6">
+      <Assign.To>
+        <OutArgument x:TypeArguments="njl:JObject">[eventsById(eventId)]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="njl:JObject">[validatedEvent]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Return deterministic independent event ledger" sap2010:WorkflowViewState.IdRef="Assign_7">
+      <Assign.To>
+        <OutArgument x:TypeArguments="njl:JArray">[out_Events]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="njl:JArray">[JArray.FromObject(eventsById.OrderBy(Function(p) p.Key,StringComparer.Ordinal).Select(Function(p) p.Value).ToArray())]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Log merge end without patient details" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Trace" Message="[&quot;End reporting event merge: Success&quot;]" />
+  </Sequence>
+</Activity>

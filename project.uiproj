@@ -1,0 +1,6 @@
+{
+  "Name": "PharmacyBenefit_ReVerification_Reporter",
+  "ProjectType": "Process",
+  "Description": "Generates summary and detailed reports for Biologics pharmacy benefit insurance re-verification by reading Dispatcher and Performer queue data from Orchestrator. Consolidates processing outcomes, exceptions and retry information using centralized configuration and logging.",
+  "MainFile": "Main.xaml"
+}

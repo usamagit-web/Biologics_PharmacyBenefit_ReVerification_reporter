@@ -1,0 +1,186 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="DrainReportingQueue" this:DrainReportingQueue.in_TransportWorkflow="Reporting/Daily/ReportingTransport.xaml" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:this="clr-namespace:" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_History" Type="InArgument(scg:Dictionary(x:String, njl:JObject))" />
+    <x:Property Name="in_TransportWorkflow" Type="InArgument(x:String)" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Newtonsoft.Json</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Consume reporting events with durable acknowledgment and queue-owned retries" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:Boolean" Default="True" Name="found" />
+      <Variable x:TypeArguments="x:Int32" Default="0" Name="count" />
+      <Variable x:TypeArguments="x:String" Name="text" />
+      <Variable x:TypeArguments="njl:JObject" Name="entry" />
+      <Variable x:TypeArguments="x:Boolean" Name="businessFailure" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <Assign DisplayName="Initialize malformed reporting event count" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[in_Config("_RejectedReportingEvents")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[0]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:InterruptibleWhile CurrentIndex="{x:Null}" Condition="[found AndAlso count&lt;CInt(in_Config(&quot;MaxReportingItemsPerRun&quot;))]" DisplayName="Drain bounded reporting deliveries" sap2010:WorkflowViewState.IdRef="InterruptibleWhile_1">
+      <ui:InterruptibleWhile.Body>
+        <Sequence DisplayName="Acquire and process one reporting delivery" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Acquire one reporting item without patient queue access" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="[in_TransportWorkflow]">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_Operation">Get</InArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="out_Text">[text]</OutArgument>
+              <OutArgument x:TypeArguments="x:Boolean" x:Key="out_Found">[found]</OutArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+          <If Condition="[found]" DisplayName="Persist acquired reporting item" sap2010:WorkflowViewState.IdRef="If_1">
+            <If.Then>
+              <Sequence DisplayName="Maintain per-item reporting transaction boundary" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                <Assign DisplayName="Count acquired delivery" sap2010:WorkflowViewState.IdRef="Assign_2">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="x:Int32">[count]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="x:Int32">[count+1]</InArgument>
+                  </Assign.Value>
+                </Assign>
+                <TryCatch DisplayName="Classify one reporting delivery failure" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+                  <TryCatch.Try>
+                    <Sequence DisplayName="Parse validate persist verify and acknowledge" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                      <Assign DisplayName="Parse serialized event without date coercion" sap2010:WorkflowViewState.IdRef="Assign_3">
+                        <Assign.To>
+                          <OutArgument x:TypeArguments="njl:JObject">[entry]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                          <InArgument x:TypeArguments="njl:JObject">[JsonConvert.DeserializeObject(Of JObject)(text,New JsonSerializerSettings With {.DateParseHandling=DateParseHandling.None})]</InArgument>
+                        </Assign.Value>
+                      </Assign>
+                      <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Persist actual final outcome before acknowledging delivery" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="Reporting/Daily/PersistReportingEvent.xaml">
+                        <ui:InvokeWorkflowFile.Arguments>
+                          <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+                          <InArgument x:TypeArguments="njl:JObject" x:Key="in_Event">[entry]</InArgument>
+                          <InArgument x:TypeArguments="scg:Dictionary(x:String, njl:JObject)" x:Key="in_History">[in_History]</InArgument>
+                          <InArgument x:TypeArguments="x:String" x:Key="in_TransportWorkflow">[in_TransportWorkflow]</InArgument>
+                        </ui:InvokeWorkflowFile.Arguments>
+                      </ui:InvokeWorkflowFile>
+                    </Sequence>
+                  </TryCatch.Try>
+                  <TryCatch.Catches>
+                    <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+                      <ActivityAction x:TypeArguments="s:Exception">
+                        <ActivityAction.Argument>
+                          <DelegateInArgument x:TypeArguments="s:Exception" Name="deliveryError" />
+                        </ActivityAction.Argument>
+                        <Sequence DisplayName="Set reporting failure while preserving original cause" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                          <Assign DisplayName="Classify malformed event separately from transport failures" sap2010:WorkflowViewState.IdRef="Assign_4">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:Boolean">[businessFailure]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:Boolean">[TypeOf deliveryError Is BusinessRuleException OrElse TypeOf deliveryError Is JsonException]</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                          <ui:LogMessage DisplayName="Log safe reporting failure classification" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Error" Message="[&quot;Reporting delivery failed. Type=&quot; &amp; deliveryError.GetType().Name &amp; &quot;; see workflow exception for stage. Patient processing is unaffected.&quot;]" />
+                          <TryCatch DisplayName="Contain failure-status errors without masking original failure" sap2010:WorkflowViewState.IdRef="TryCatch_2">
+                            <TryCatch.Try>
+                              <Sequence DisplayName="Mark only reporting transaction failed" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                                <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Reject bad contract or allow queue retry for technical failure" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" UnSafe="False" WorkflowFileName="[in_TransportWorkflow]">
+                                  <ui:InvokeWorkflowFile.Arguments>
+                                    <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+                                    <InArgument x:TypeArguments="x:String" x:Key="in_Operation">[If(businessFailure,"Reject","Fail")]</InArgument>
+                                  </ui:InvokeWorkflowFile.Arguments>
+                                </ui:InvokeWorkflowFile>
+                              </Sequence>
+                            </TryCatch.Try>
+                            <TryCatch.Catches>
+                              <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_2">
+                                <ActivityAction x:TypeArguments="s:Exception">
+                                  <ActivityAction.Argument>
+                                    <DelegateInArgument x:TypeArguments="s:Exception" Name="statusError" />
+                                  </ActivityAction.Argument>
+                                  <Sequence DisplayName="Retain uncertain reporting acknowledgment for review" sap2010:WorkflowViewState.IdRef="Sequence_7">
+                                    <ui:LogMessage DisplayName="Log reporting status write failure" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Error" Message="[&quot;Reporting queue status update also failed. Type=&quot; &amp; statusError.GetType().Name]" />
+                                    <Assign DisplayName="Force failure when reporting status is uncertain" sap2010:WorkflowViewState.IdRef="Assign_5">
+                                      <Assign.To>
+                                        <OutArgument x:TypeArguments="x:Boolean">[businessFailure]</OutArgument>
+                                      </Assign.To>
+                                      <Assign.Value>
+                                        <InArgument x:TypeArguments="x:Boolean">[False]</InArgument>
+                                      </Assign.Value>
+                                    </Assign>
+                                  </Sequence>
+                                </ActivityAction>
+                              </Catch>
+                            </TryCatch.Catches>
+                          </TryCatch>
+                          <If Condition="[businessFailure]" DisplayName="Continue only after acknowledged invalid contract rejection" sap2010:WorkflowViewState.IdRef="If_2">
+                            <If.Then>
+                              <Sequence DisplayName="Retain rejected delivery count for summary email" sap2010:WorkflowViewState.IdRef="Sequence_8">
+                                <Assign DisplayName="Count malformed reporting event" sap2010:WorkflowViewState.IdRef="Assign_6">
+                                  <Assign.To>
+                                    <OutArgument x:TypeArguments="x:Object">[in_Config("_RejectedReportingEvents")]</OutArgument>
+                                  </Assign.To>
+                                  <Assign.Value>
+                                    <InArgument x:TypeArguments="x:Object">[CInt(in_Config("_RejectedReportingEvents"))+1]</InArgument>
+                                  </Assign.Value>
+                                </Assign>
+                              </Sequence>
+                            </If.Then>
+                            <If.Else>
+                              <Sequence DisplayName="Stop technical failure and let reporting queue own retries" sap2010:WorkflowViewState.IdRef="Sequence_9">
+                                <Rethrow DisplayName="Preserve original reporting delivery failure" sap2010:WorkflowViewState.IdRef="Rethrow_1" />
+                              </Sequence>
+                            </If.Else>
+                          </If>
+                        </Sequence>
+                      </ActivityAction>
+                    </Catch>
+                  </TryCatch.Catches>
+                </TryCatch>
+              </Sequence>
+            </If.Then>
+          </If>
+        </Sequence>
+      </ui:InterruptibleWhile.Body>
+    </ui:InterruptibleWhile>
+    <Assign DisplayName="Expose potential remaining backlog at run limit" sap2010:WorkflowViewState.IdRef="Assign_7">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[in_Config("_QueueDrainLimited")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[count&gt;=CInt(in_Config("MaxReportingItemsPerRun"))]</InArgument>
+      </Assign.Value>
+    </Assign>
+  </Sequence>
+</Activity>

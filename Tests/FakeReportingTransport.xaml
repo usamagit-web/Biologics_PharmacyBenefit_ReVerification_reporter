@@ -1,0 +1,211 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="FakeReportingTransport" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_Operation" Type="InArgument(x:String)" />
+    <x:Property Name="in_Key" Type="InArgument(x:String)" />
+    <x:Property Name="in_Text" Type="InArgument(x:String)" />
+    <x:Property Name="in_LocalPath" Type="InArgument(x:String)" />
+    <x:Property Name="out_Text" Type="OutArgument(x:String)" />
+    <x:Property Name="out_Keys" Type="OutArgument(s:String[])" />
+    <x:Property Name="out_Found" Type="OutArgument(x:Boolean)" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.IO.FileSystem</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Offline in-memory reporting queue and bucket only" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:String)" Name="store" />
+      <Variable x:TypeArguments="s:String[]" Name="queue" />
+      <Variable x:TypeArguments="x:Int32" Name="index" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log helper start" Level="Trace" Message="Start FakeReportingTransport" sap2010:WorkflowViewState.IdRef="LogMessage_1" xmlns:ui="http://schemas.uipath.com/workflow/activities" />
+    <Assign DisplayName="Trace operation ordering without patient data" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Object">[in_Config("_TestTrace")]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Object">[CStr(in_Config("_TestTrace")) &amp; in_Operation &amp; ";"]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <If Condition="[CStr(in_Config(&quot;_TestFaultOperation&quot;))=in_Operation]" DisplayName="Simulate selected transport outage" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Throw offline transport failure" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <Throw DisplayName="Synthetic transport failure" Exception="[New IOException(&quot;OFFLINE reporting transport failure.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <Assign DisplayName="Use caller-owned fake durable store" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[store]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[DirectCast(in_Config("_TestStore"),Dictionary(Of String,String))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Switch x:TypeArguments="x:String" DisplayName="Perform offline operation" Expression="[in_Operation]" sap2010:WorkflowViewState.IdRef="Switch`1_1">
+      <Switch.Default>
+        <Sequence DisplayName="Reject unknown fake operation" sap2010:WorkflowViewState.IdRef="Sequence_3">
+          <Throw DisplayName="Unknown offline operation" Exception="[New ArgumentException(&quot;Unknown fake transport operation.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+        </Sequence>
+      </Switch.Default>
+      <Sequence x:Key="List" DisplayName="List fake event objects" sap2010:WorkflowViewState.IdRef="Sequence_4">
+        <Assign DisplayName="Return fake event object keys" sap2010:WorkflowViewState.IdRef="Assign_3">
+          <Assign.To>
+            <OutArgument x:TypeArguments="s:String[]">[out_Keys]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="s:String[]">[store.Keys.Where(Function(k) k.StartsWith(in_Key,StringComparison.Ordinal)).OrderBy(Function(k) k,StringComparer.Ordinal).ToArray()]</InArgument>
+          </Assign.Value>
+        </Assign>
+      </Sequence>
+      <Sequence x:Key="Read" DisplayName="Read fake durable content" sap2010:WorkflowViewState.IdRef="Sequence_5">
+        <Assign DisplayName="Return actual or deliberately corrupted readback" sap2010:WorkflowViewState.IdRef="Assign_4">
+          <Assign.To>
+            <OutArgument x:TypeArguments="x:String">[out_Text]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="x:String">[If(CBool(in_Config("_TestCorruptReadback")),"CORRUPTED_READBACK",store(in_Key))]</InArgument>
+          </Assign.Value>
+        </Assign>
+      </Sequence>
+      <Sequence x:Key="Write" DisplayName="Persist to fake durable object store" sap2010:WorkflowViewState.IdRef="Sequence_6">
+        <Assign DisplayName="Save exact event JSON in fake bucket" sap2010:WorkflowViewState.IdRef="Assign_5">
+          <Assign.To>
+            <OutArgument x:TypeArguments="x:String">[store(in_Key)]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="x:String">[in_Text]</InArgument>
+          </Assign.Value>
+        </Assign>
+      </Sequence>
+      <Sequence x:Key="Get" DisplayName="Acquire synthetic queue message" sap2010:WorkflowViewState.IdRef="Sequence_7">
+        <Assign DisplayName="Read synthetic deliveries" sap2010:WorkflowViewState.IdRef="Assign_6">
+          <Assign.To>
+            <OutArgument x:TypeArguments="s:String[]">[queue]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="s:String[]">[DirectCast(in_Config("_TestQueue"),String())]</InArgument>
+          </Assign.Value>
+        </Assign>
+        <Assign DisplayName="Read fake receipt cursor" sap2010:WorkflowViewState.IdRef="Assign_7">
+          <Assign.To>
+            <OutArgument x:TypeArguments="x:Int32">[index]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="x:Int32">[CInt(in_Config("_TestQueueIndex"))]</InArgument>
+          </Assign.Value>
+        </Assign>
+        <Assign DisplayName="Return synthetic queue presence" sap2010:WorkflowViewState.IdRef="Assign_8">
+          <Assign.To>
+            <OutArgument x:TypeArguments="x:Boolean">[out_Found]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="x:Boolean">[index&lt;queue.Length]</InArgument>
+          </Assign.Value>
+        </Assign>
+        <Assign DisplayName="Return acquired synthetic event text" sap2010:WorkflowViewState.IdRef="Assign_9">
+          <Assign.To>
+            <OutArgument x:TypeArguments="x:String">[out_Text]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="x:String">[If(out_Found,queue(index),String.Empty)]</InArgument>
+          </Assign.Value>
+        </Assign>
+        <Assign DisplayName="Advance only after acquiring a synthetic item" sap2010:WorkflowViewState.IdRef="Assign_10">
+          <Assign.To>
+            <OutArgument x:TypeArguments="x:Object">[in_Config("_TestQueueIndex")]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="x:Object">[index+If(out_Found,1,0)]</InArgument>
+          </Assign.Value>
+        </Assign>
+      </Sequence>
+      <Sequence x:Key="Ack" DisplayName="Record successful synthetic acknowledgment" sap2010:WorkflowViewState.IdRef="Sequence_8">
+        <Assign DisplayName="Count successful reporting acknowledgments" sap2010:WorkflowViewState.IdRef="Assign_11">
+          <Assign.To>
+            <OutArgument x:TypeArguments="x:Object">[in_Config("_TestAckCount")]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="x:Object">[CInt(in_Config("_TestAckCount"))+1]</InArgument>
+          </Assign.Value>
+        </Assign>
+      </Sequence>
+      <Sequence x:Key="Reject" DisplayName="Record rejected synthetic contract" sap2010:WorkflowViewState.IdRef="Sequence_9">
+        <Assign DisplayName="Count synthetic business rejections" sap2010:WorkflowViewState.IdRef="Assign_12">
+          <Assign.To>
+            <OutArgument x:TypeArguments="x:Object">[in_Config("_TestRejectCount")]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="x:Object">[CInt(in_Config("_TestRejectCount"))+1]</InArgument>
+          </Assign.Value>
+        </Assign>
+      </Sequence>
+      <Sequence x:Key="Fail" DisplayName="Record failed synthetic transport delivery" sap2010:WorkflowViewState.IdRef="Sequence_10">
+        <Assign DisplayName="Count synthetic application failures" sap2010:WorkflowViewState.IdRef="Assign_13">
+          <Assign.To>
+            <OutArgument x:TypeArguments="x:Object">[in_Config("_TestFailCount")]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="x:Object">[CInt(in_Config("_TestFailCount"))+1]</InArgument>
+          </Assign.Value>
+        </Assign>
+      </Sequence>
+      <Sequence x:Key="Upload" DisplayName="Simulate daily report replacement with local bytes" sap2010:WorkflowViewState.IdRef="Sequence_11">
+        <Assign DisplayName="Read actual verified workbook for fake upload" sap2010:WorkflowViewState.IdRef="Assign_14">
+          <Assign.To>
+            <OutArgument x:TypeArguments="x:String">[store(in_Key)]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="x:String">[Convert.ToBase64String(File.ReadAllBytes(in_LocalPath))]</InArgument>
+          </Assign.Value>
+        </Assign>
+        <Assign DisplayName="Retain stable uploaded key" sap2010:WorkflowViewState.IdRef="Assign_15">
+          <Assign.To>
+            <OutArgument x:TypeArguments="x:Object">[in_Config("_TestLastUploadedKey")]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="x:Object">[in_Key]</InArgument>
+          </Assign.Value>
+        </Assign>
+        <Assign DisplayName="Count fake report uploads" sap2010:WorkflowViewState.IdRef="Assign_16">
+          <Assign.To>
+            <OutArgument x:TypeArguments="x:Object">[in_Config("_TestUploadCount")]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="x:Object">[CInt(in_Config("_TestUploadCount"))+1]</InArgument>
+          </Assign.Value>
+        </Assign>
+      </Sequence>
+    </Switch>
+    <ui:LogMessage DisplayName="Log helper end" Level="Trace" Message="End FakeReportingTransport: Success" sap2010:WorkflowViewState.IdRef="LogMessage_2" xmlns:ui="http://schemas.uipath.com/workflow/activities" />
+  </Sequence>
+</Activity>
