@@ -6,7 +6,7 @@ JSON history in a Storage Bucket and generates daily Excel/KPI email reports.
 ## Configuration
 
 Main downloads ReporterConfig.json from InsuranceReverification_Configs in
-InsuranceReVerification. The project-root JSONh is the local upload copy.
+InsuranceReVerification. The project-root JSON is the local upload copy.
 Settings.ReportingQueueName=InsuranceReverification_Reporting_Queue,
 ReportingQueueFolder=InsuranceReVerification, HistoryBucketName=
 insuranceReverification_events, HistoryBucketFolder=InsuranceReVerification,
@@ -84,4 +84,3 @@ Historical documentation/reports are archived outside source.
 Configuration download bootstrap is configurable through Main arguments in_ConfigBucketName and in_ConfigBucketFolder. Defaults preserve the current bucket/folder. Runtime queue/history folders come from downloaded configuration.
 
 Excel uploads now use ReportsBucketName=insuranceReverification_reports and ReportsBucketFolder=InsuranceReVerification. These required config settings are separate from HistoryBucketName/HistoryBucketFolder. The local ReporterConfig.json targets insuranceReverification_events for JSON history. Before uploading it to the config bucket, pause Reporter runs, copy and verify every retained event under the configured history prefix in the new bucket using the same object keys, and confirm the robot can list, read, and write there. Keep the old history available for rollback and use the existing config until cutover. Report object keys and email attachment generation stay the same. Same-day regeneration writes the new reports bucket; old report objects are not moved or deleted automatically.
-"# PharmacyBenefits_reverification_Reporter" 
